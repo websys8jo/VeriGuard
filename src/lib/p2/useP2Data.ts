@@ -63,6 +63,20 @@ export interface ScatterResponse {
   points: ScatterPoint[];
 }
 
+export interface HierarchyNode {
+  id: string;
+  name: string;
+  level: "root" | "major" | "mid" | "minor";
+  n: number;
+  accuracy: number | null;
+  children?: HierarchyNode[];
+}
+
+export interface HierarchyResponse {
+  model: ModelName;
+  sources: { dna: HierarchyNode; jigsaw: HierarchyNode };
+}
+
 function qs(params: Record<string, string | null | undefined>): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
@@ -85,6 +99,10 @@ export function useCellTexts(
   return useFetch<CellTextsResponse>(
     params ? `/api/p2/cell-texts?${qs({ rule_id: params.ruleId, source: params.source, split: params.split })}` : null,
   );
+}
+
+export function useHierarchy(params: { model: ModelName; split: string }) {
+  return useFetch<HierarchyResponse>(`/api/p2/hierarchy?${qs({ model: params.model, split: params.split })}`);
 }
 
 export function useScatter(

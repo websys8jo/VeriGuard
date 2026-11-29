@@ -9,6 +9,7 @@ import { JudgmentMatrix } from "./JudgmentMatrix";
 import { KappaPanel } from "./KappaPanel";
 import { CellTextList } from "./CellTextList";
 import { ModelScatterPanel } from "./ModelScatterPanel";
+import { RuleIcicle } from "./RuleIcicle";
 import { CountUp } from "./CountUp";
 
 const sectionVariants = {
@@ -32,6 +33,7 @@ export function ComparePageView() {
   const { filters, selectedTextId, setSelectedTextId } = useAppStore();
   const [level, setLevel] = useState<"major" | "mid">("major");
   const [selectedCell, setSelectedCell] = useState<{ model: string; ruleId: string } | null>(null);
+  const [focusRuleId, setFocusRuleId] = useState<string | null>(null);
 
   const source = filters.source;
   const split = filters.split;
@@ -138,18 +140,29 @@ export function ComparePageView() {
           <JudgmentMatrix
             matrix={matrix}
             selected={selectedCell}
-            onSelectCell={(model, ruleId) =>
-              setSelectedCell((prev) => (prev?.model === model && prev?.ruleId === ruleId ? null : { model, ruleId }))
-            }
+            onSelectCell={(model, ruleId) => {
+              setSelectedCell((prev) => (prev?.model === model && prev?.ruleId === ruleId ? null : { model, ruleId }));
+              setFocusRuleId(ruleId);
+            }}
           />
         )}
         {kappa && <KappaPanel kappa={kappa} />}
       </motion.div>
 
-      {selectedCell && (
+      <motion.div variants={sectionVariants}>
+        <RuleIcicle
+          split={split}
+          onSelectRule={(ruleId) => {
+            setSelectedCell(null);
+            setFocusRuleId((prev) => (prev === ruleId ? null : ruleId));
+          }}
+        />
+      </motion.div>
+
+      {focusRuleId && (
         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3 }}>
           <CellTextList
-            ruleId={selectedCell.ruleId}
+            ruleId={focusRuleId}
             source={source}
             split={split}
             selectedTextId={selectedTextId}
@@ -162,7 +175,7 @@ export function ComparePageView() {
         <ModelScatterPanel
           source={source}
           split={split}
-          ruleId={selectedCell?.ruleId ?? null}
+          ruleId={focusRuleId}
           selectedTextId={selectedTextId}
           onSelectText={setSelectedTextId}
         />

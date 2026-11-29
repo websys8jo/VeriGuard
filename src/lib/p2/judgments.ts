@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/fetchAll";
-import { ancestorsOf, type RuleNode } from "@/lib/rules/tree";
+import { ancestorsOf, childrenOf, rootsOf, type RuleNode } from "@/lib/rules/tree";
 import { BASELINE_MODELS, MODEL_CONDITION, type ModelName } from "./models";
 
 export { BASELINE_MODELS, MODEL_CONDITION, type ModelName };
@@ -94,6 +94,89 @@ export function rollupRuleId(
 export function isUnderCategory(ruleId: string, categoryId: string, rules: RuleRow[]): boolean {
   if (ruleId === categoryId) return true;
   return ancestorsOf(toRuleNodes(rules), ruleId).some((n) => n.id === categoryId);
+}
+
+export interface HierarchyNode {
+  id: string;
+  name: string;
+  level: "root" | "major" | "mid" | "minor";
+  n: number;
+  accuracy: number | null;
+  children?: HierarchyNode[];
+}
+
+/**
+ * Rule tree (per source) for the hierarchy drill-down view, with `model`'s
+ * judgment rolled up to every level at once: a text's gold rule chain
+ * (minor -> mid -> major) all get credited, so a parent's n/accuracy already
+ * reflects its whole subtree without needing a separate pass per level.
+ */
+export function buildHierarchy(
+  rules: RuleRow[],
+  texts: TextMeta[],
+  probs: Map<string, number>,
+): Record<"dna" | "jigsaw", HierarchyNode> {
+  const ruleNodes = toRuleNodes(rules);
+  const textById = new Map(texts.map((t) => [t.id, t]));
+
+  interface Agg {
+    n: number;
+    nCorrect: number;
+    nLabeled: number;
+  }
+  const statsByKey = new Map<string, Agg>(); // key: ruleId, or `${source}__root`
+
+  const bump = (key: string, predicted: boolean, humanLabel: TextMeta["humanLabel"]) => {
+    const s = statsByKey.get(key) ?? { n: 0, nCorrect: 0, nLabeled: 0 };
+    s.n += 1;
+    if (humanLabel) {
+      s.nLabeled += 1;
+      if (predicted === (humanLabel === "violation")) s.nCorrect += 1;
+    }
+    statsByKey.set(key, s);
+  };
+
+  for (const [textId, prob] of probs) {
+    const text = textById.get(textId);
+    if (!text?.goldRuleId) continue;
+    const predicted = prob >= 0.5;
+    bump(`${text.source}__root`, predicted, text.humanLabel);
+    for (const node of ancestorsOf(ruleNodes, text.goldRuleId)) {
+      bump(node.id, predicted, text.humanLabel);
+    }
+  }
+
+  const toAccuracy = (s: Agg | undefined) => (s && s.nLabeled > 0 ? s.nCorrect / s.nLabeled : null);
+
+  function buildNode(rule: RuleRow): HierarchyNode {
+    const kids = childrenOf(ruleNodes, rule.id);
+    const s = statsByKey.get(rule.id);
+    return {
+      id: rule.id,
+      name: rule.ruleText,
+      level: rule.level,
+      n: s?.n ?? 0,
+      accuracy: toAccuracy(s),
+      children: kids.length > 0 ? kids.map((k) => buildNode(rules.find((r) => r.id === k.id)!)) : undefined,
+    };
+  }
+
+  function buildRoot(source: "dna" | "jigsaw", name: string): HierarchyNode {
+    const s = statsByKey.get(`${source}__root`);
+    return {
+      id: `${source}__root`,
+      name,
+      level: "root",
+      n: s?.n ?? 0,
+      accuracy: toAccuracy(s),
+      children: rootsOf(ruleNodes, source).map((r) => buildNode(rules.find((x) => x.id === r.id)!)),
+    };
+  }
+
+  return {
+    dna: buildRoot("dna", "Do-Not-Answer"),
+    jigsaw: buildRoot("jigsaw", "Jigsaw ACRC"),
+  };
 }
 
 export function cohensKappa(a: boolean[], b: boolean[]): { kappa: number; n: number } {
