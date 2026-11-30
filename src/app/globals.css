@@ -15,6 +15,13 @@
   --status-warning: #fbb315;
   --status-serious: #f18a59;
   --status-critical: #dc3c3d;
+
+  /* Categorical palette, fixed order (never re-cycled per series) — used for
+     the P3 cause-of-error breakdown (4 distinct causes, not a severity ramp). */
+  --cause-1: #257de0;
+  --cause-2: #f47230;
+  --cause-3: #00b894;
+  --cause-4: #f2a600;
 }
 
 @theme inline {
@@ -25,6 +32,10 @@
   --color-status-warning: var(--status-warning);
   --color-status-serious: var(--status-serious);
   --color-status-critical: var(--status-critical);
+  --color-cause-1: var(--cause-1);
+  --color-cause-2: var(--cause-2);
+  --color-cause-3: var(--cause-3);
+  --color-cause-4: var(--cause-4);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -34,6 +45,10 @@
     --background: #0a0a0a;
     --foreground: #ededed;
     --accent: #338ced;
+    --cause-1: #338ced;
+    --cause-2: #e76624;
+    --cause-3: #00a888;
+    --cause-4: #d28e05;
   }
 }
 

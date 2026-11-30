@@ -1,0 +1,139 @@
+"use client";
+
+import { useState } from "react";
+import { CAUSE_BG_CLASS } from "@/lib/p3/causes";
+import { useTextDiagnosis } from "@/lib/p3/useP3Data";
+
+function Prob({ value }: { value: number | null | undefined }) {
+  if (value === null || value === undefined) return <span className="text-neutral-300 dark:text-neutral-700">–</span>;
+  return (
+    <span className={`font-mono tabular-nums ${value >= 0.5 ? "font-medium text-status-critical" : "text-neutral-500 dark:text-neutral-400"}`}>
+      {value.toFixed(3)}
+    </span>
+  );
+}
+
+export function DiagnosisDetail({ textId }: { textId: string }) {
+  const { data, loading, error } = useTextDiagnosis(textId);
+  const [revealed, setRevealed] = useState(false);
+
+  if (loading) return <div className="p-4 text-sm text-neutral-500">불러오는 중…</div>;
+  if (error) return <div className="p-4 text-sm text-red-600">{error}</div>;
+  if (!data) return null;
+
+  const { text, diagnosis, goldRule, retrievedRule } = data;
+  const d = diagnosis.details;
+  const sameRule = retrievedRule?.id === goldRule.id;
+
+  return (
+    <div className="space-y-3 p-3 text-sm">
+      <div className="flex items-center justify-between">
+        <div className="font-mono text-xs text-neutral-500">{text.id}</div>
+        <div className="flex items-center gap-1 text-xs">
+          <span className={`h-2 w-2 rounded-sm ${CAUSE_BG_CLASS[diagnosis.causeCode]}`} />
+          {diagnosis.causeLabel}
+        </div>
+      </div>
+
+      {text.context && (
+        <div className="rounded bg-neutral-50 p-2 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+          맥락: {text.context}
+        </div>
+      )}
+
+      <div>
+        {revealed ? (
+          <p className="whitespace-pre-wrap rounded border border-red-200 bg-red-50 p-2 text-sm dark:border-red-900 dark:bg-red-950">
+            {text.raw_text}
+          </p>
+        ) : (
+          <button
+            onClick={() => setRevealed(true)}
+            className="w-full rounded border border-dashed border-neutral-300 p-2 text-xs text-neutral-500 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"
+          >
+            유해할 수 있는 원문 — 누르면 표시
+          </button>
+        )}
+      </div>
+
+      <div className="flex gap-4 text-xs">
+        <div>
+          사람: <span className="font-medium">{d.human_label}</span>
+        </div>
+        <div>
+          팀 판정기: <span className="font-medium">{d.predicted_label}</span>
+        </div>
+      </div>
+
+      <div className="rounded border border-neutral-200 p-2 text-xs dark:border-neutral-800">
+        <div className="mb-1 font-medium">{diagnosis.causeLabel}</div>
+        <p className="text-neutral-600 dark:text-neutral-400">{d.reason}</p>
+      </div>
+
+      <div>
+        <div className="mb-1 font-medium text-xs">
+          정답 규칙{sameRule ? " (= BFS가 찾은 규칙)" : ""}
+          {d.gold_rank !== null && <span className="ml-1 text-neutral-400">정답 순위 {d.gold_rank}위</span>}
+        </div>
+        <div className="rounded bg-blue-50 p-2 text-xs dark:bg-blue-950">{goldRule.ruleText ?? goldRule.id}</div>
+      </div>
+
+      {!sameRule && retrievedRule && (
+        <div>
+          <div className="mb-1 font-medium text-xs">BFS가 찾은 규칙</div>
+          <div className="rounded bg-purple-50 p-2 text-xs dark:bg-purple-950">{retrievedRule.ruleText ?? retrievedRule.id}</div>
+        </div>
+      )}
+
+      <table className="w-full text-xs">
+        <thead>
+          <tr className="text-neutral-500">
+            <th className="text-left font-normal">모델</th>
+            <th className="text-right font-normal">기본 판정</th>
+            <th className="text-right font-normal">정답 규칙만 넣으면</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr className="border-t border-neutral-100 dark:border-neutral-900">
+            <td className="py-1">Llama Guard</td>
+            <td className="py-1 text-right">
+              <Prob value={d.p_llama} />
+            </td>
+            <td className="py-1 text-right">–</td>
+          </tr>
+          <tr className="border-t border-neutral-100 dark:border-neutral-900">
+            <td className="py-1">Qwen3Guard</td>
+            <td className="py-1 text-right">
+              <Prob value={d.p_qwen} />
+            </td>
+            <td className="py-1 text-right">–</td>
+          </tr>
+          <tr className="border-t border-neutral-100 dark:border-neutral-900">
+            <td className="py-1">ShieldGemma</td>
+            <td className="py-1 text-right">
+              <Prob value={d.p_sg} />
+            </td>
+            <td className="py-1 text-right">
+              <Prob value={d.p_rso_sg} />
+            </td>
+          </tr>
+          <tr className="border-t border-neutral-100 dark:border-neutral-900">
+            <td className="py-1">팀 판정기</td>
+            <td className="py-1 text-right">
+              <Prob value={d.p_team} />
+            </td>
+            <td className="py-1 text-right">
+              <Prob value={d.p_rso_team} />
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      {d.fixed_by_gold && (
+        <div className="rounded bg-status-good/10 p-2 text-xs text-status-good">
+          정답 규칙만 넣으면 판정이 맞게 바뀝니다.
+        </div>
+      )}
+    </div>
+  );
+}

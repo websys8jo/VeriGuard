@@ -1,0 +1,52 @@
+import { createAdminClient } from "@/lib/supabase/admin";
+import type { DiagnosisDetails } from "@/lib/p3/causes";
+
+export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = createAdminClient();
+
+  const [{ data: text, error: textError }, { data: diagnosis, error: diagError }] = await Promise.all([
+    supabase
+      .from("texts")
+      .select("id, source, split, raw_text, context, human_label")
+      .eq("id", id)
+      .single(),
+    supabase
+      .from("diagnoses")
+      .select("text_id, cause_code, cause_label, topk_threshold_used, details")
+      .eq("text_id", id)
+      .single(),
+  ]);
+
+  if (textError) {
+    return Response.json({ error: textError.message }, { status: 404 });
+  }
+  if (diagError) {
+    return Response.json({ error: "이 글은 P3 진단 대상(틀린 판정)이 아닙니다." }, { status: 404 });
+  }
+
+  const details = diagnosis.details as DiagnosisDetails;
+  const ruleIds = [details.gold_rule_id, details.retrieved_rule_id].filter((x): x is string => !!x);
+  const { data: rules, error: rulesError } = await supabase
+    .from("rules")
+    .select("id, rule_text")
+    .in("id", ruleIds);
+  if (rulesError) {
+    return Response.json({ error: rulesError.message }, { status: 500 });
+  }
+  const ruleTextById = new Map((rules ?? []).map((r) => [r.id, r.rule_text]));
+
+  return Response.json({
+    text,
+    diagnosis: {
+      causeCode: diagnosis.cause_code,
+      causeLabel: diagnosis.cause_label,
+      topkThresholdUsed: diagnosis.topk_threshold_used,
+      details,
+    },
+    goldRule: { id: details.gold_rule_id, ruleText: ruleTextById.get(details.gold_rule_id) ?? null },
+    retrievedRule: details.retrieved_rule_id
+      ? { id: details.retrieved_rule_id, ruleText: ruleTextById.get(details.retrieved_rule_id) ?? null }
+      : null,
+  });
+}
