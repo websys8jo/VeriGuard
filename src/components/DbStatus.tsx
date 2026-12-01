@@ -1,51 +1,61 @@
 import { createClient } from "@/lib/supabase/server";
 
 const TABLES = ["texts", "rules", "judgments", "diagnoses", "rule_revisions"] as const;
+const LABELS: Record<(typeof TABLES)[number], string> = {
+  texts: "텍스트",
+  rules: "규칙",
+  judgments: "판정",
+  diagnoses: "진단",
+  rule_revisions: "수정안",
+};
 
 export async function DbStatus() {
-  if (
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  ) {
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
     return (
-      <div className="rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
-        Supabase 환경변수가 설정되지 않았습니다. <code>.env.local</code>에
-        <code> NEXT_PUBLIC_SUPABASE_URL</code> / <code>NEXT_PUBLIC_SUPABASE_ANON_KEY</code>를
-        추가하세요 (<code>.env.local.example</code> 참고).
-      </div>
+      <section className="block" aria-label="데이터 현황">
+        <div className="block-head">
+          <h2>데이터</h2>
+          <span className="meta mono status warn"><i />미연결</span>
+        </div>
+        <p className="notice">Supabase 환경 변수가 설정되면 데이터 현황이 표시됩니다.</p>
+      </section>
     );
   }
 
   const supabase = await createClient();
-
   const counts = await Promise.all(
     TABLES.map(async (table) => {
-      const { count, error } = await supabase
-        .from(table)
-        .select("*", { count: "exact", head: true });
+      const { count, error } = await supabase.from(table).select("*", { count: "exact", head: true });
       return { table, count, error: error?.message ?? null };
     }),
   );
-
-  const anyError = counts.find((c) => c.error);
+  const anyError = counts.some((c) => c.error);
 
   return (
-    <div className="rounded border border-neutral-200 p-4 text-sm dark:border-neutral-800">
-      <div className="mb-2 font-medium">
-        {anyError ? "⚠️ Supabase 연결은 됐지만 스키마 문제가 있습니다" : "✅ Supabase 연결됨"}
+    <section className="block" aria-label="데이터 현황">
+      <div className="block-head">
+        <h2>데이터</h2>
+        <span className={anyError ? "meta mono status warn" : "meta mono status"}>
+          <i />
+          {anyError ? "일부 조회 실패" : "Supabase 연결됨"}
+        </span>
       </div>
-      <ul className="grid grid-cols-2 gap-1 sm:grid-cols-3">
+      <dl className="stats">
         {counts.map((c) => (
-          <li key={c.table} className="text-neutral-600 dark:text-neutral-400">
-            {c.table}:{" "}
-            {c.error ? (
-              <span className="text-red-600 dark:text-red-400">{c.error}</span>
-            ) : (
-              <span className="font-mono">{c.count}</span>
-            )}
-          </li>
+          <div key={c.table}>
+            <dt>{LABELS[c.table]}</dt>
+            <dd className="mono">
+              {c.error ? (
+                <span className="err" title={c.error}>조회 실패</span>
+              ) : c.count == null ? (
+                "—"
+              ) : (
+                c.count.toLocaleString("ko-KR")
+              )}
+            </dd>
+          </div>
         ))}
-      </ul>
-    </div>
+      </dl>
+    </section>
   );
 }

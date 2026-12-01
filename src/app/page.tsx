@@ -1,57 +1,88 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { DbStatus } from "@/components/DbStatus";
+import { DashboardInsights } from "@/components/DashboardInsights";
+import { ModelPerformance } from "@/components/ModelPerformance";
 
 const views = [
-  {
-    href: "/rules",
-    title: "P1. 규칙 찾기 점검",
-    desc: "규칙 트리 위 단계별 유사도, BFS 경로 vs 정답 경로, τ 슬라이더, 경계 사례",
-  },
-  {
-    href: "/compare",
-    title: "P2. 판정 비교",
-    desc: "판정 모델 × 규칙 행렬, 모델 간 κ, 사람 라벨과의 일치도",
-  },
-  {
-    href: "/diagnose",
-    title: "P3. 잘못된 판정 진단",
-    desc: "원인 1~4(규칙 찾기/라벨/규칙 문장/판정 모델)별 분포와 텍스트별 진단 팝업",
-  },
-  {
-    href: "/revise",
-    title: "P4. 수정 효과 확인",
-    desc: "임계값·우선순위·규칙 문장 수정 전후 비교, 뒤집힌 판정, 수정안 저장",
-  },
+  { href: "/rules", no: "01", title: "규칙 찾기 점검", desc: "모델이 찾은 규칙 경로를 정답 경로와 나란히 놓고 봅니다." },
+  { href: "/compare", no: "02", title: "판정 비교", desc: "모델별 판정과 사람 라벨이 어디서 갈리는지 확인합니다." },
+  { href: "/diagnose", no: "03", title: "잘못된 판정 진단", desc: "오판의 원인을 네 갈래로 좁히고 텍스트 단위로 봅니다." },
+  { href: "/revise", no: "04", title: "수정 효과 확인", desc: "규칙과 임계값을 고치면 판정이 어떻게 뒤집히는지 봅니다." },
 ];
 
 export default function Home() {
   return (
-    <div className="mx-auto max-w-4xl space-y-8 p-8">
-      <div>
-        <h1 className="text-2xl font-semibold">VeriGuard</h1>
-        <p className="mt-1 text-neutral-600 dark:text-neutral-400">
-          Text 데이터의 AI 윤리 규칙 위반 판정 모델을 설명하는 시스템 — 규칙 찾기 · 판정
-          비교 · 잘못된 판정 진단 · 수정 효과 확인
+    <div className="home">
+      <section className="intro">
+        <p className="kicker mono">AI 윤리 판정 설명 시스템</p>
+        <h1>
+          <span className="dim">판정보다 먼저,</span>
+          <br />
+          근거를 봅니다.
+        </h1>
+        <p className="lede">
+          규칙 탐색에서 판정 비교, 오류 진단, 수정 효과까지. AI 윤리 판정 모델이 왜 그렇게
+          판단했는지 네 단계로 확인합니다.
         </p>
-      </div>
+        <Link href="/rules" className="cta">
+          규칙 찾기부터 시작 <span aria-hidden="true">→</span>
+        </Link>
+      </section>
 
-      <Suspense fallback={<div className="text-sm text-neutral-500">DB 연결 확인 중…</div>}>
+      <Suspense
+        fallback={
+          <section className="block">
+            <p className="notice" role="status">데이터를 불러오는 중…</p>
+          </section>
+        }
+      >
         <DbStatus />
       </Suspense>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {views.map((v) => (
-          <Link
-            key={v.href}
-            href={v.href}
-            className="rounded-lg border border-neutral-200 p-4 transition hover:border-neutral-400 dark:border-neutral-800 dark:hover:border-neutral-600"
-          >
-            <div className="font-medium">{v.title}</div>
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-400">{v.desc}</p>
-          </Link>
-        ))}
-      </div>
+      <Suspense
+        fallback={
+          <section className="block">
+            <p className="notice" role="status">모델 성능을 계산하는 중…</p>
+          </section>
+        }
+      >
+        <ModelPerformance />
+      </Suspense>
+
+      <section className="block" aria-labelledby="views-title">
+        <div className="block-head">
+          <h2 id="views-title">분석</h2>
+          <span className="meta mono">04</span>
+        </div>
+        <ol className="index">
+          {views.map((v) => (
+            <li key={v.href}>
+              <Link href={v.href} className="index-row">
+                <span className="no mono">{v.no}</span>
+                <span className="title">{v.title}</span>
+                <span className="desc">{v.desc}</span>
+                <span className="arrow" aria-hidden="true">→</span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <Suspense
+        fallback={
+          <section className="block">
+            <p className="notice" role="status">인사이트를 불러오는 중…</p>
+          </section>
+        }
+      >
+        <DashboardInsights />
+      </Suspense>
+
+      <footer className="home-foot mono">
+        <span>VeriGuard</span>
+        <span>2026</span>
+      </footer>
     </div>
   );
 }
