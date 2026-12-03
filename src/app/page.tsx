@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { DbStatus } from "@/components/DbStatus";
 import { DashboardInsights } from "@/components/DashboardInsights";
 import { ModelPerformance } from "@/components/ModelPerformance";
+import { LiveDemo } from "@/components/LiveDemo";
 
 const views = [
   { href: "/rules", no: "01", title: "규칙 찾기 점검", desc: "모델이 찾은 규칙 경로를 정답 경로와 나란히 놓고 봅니다." },
@@ -29,6 +30,8 @@ export default function Home() {
           규칙 찾기부터 시작 <span aria-hidden="true">→</span>
         </Link>
       </section>
+
+      <LiveDemo />
 
       <Suspense
         fallback={
