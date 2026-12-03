@@ -26,7 +26,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 
   const details = diagnosis.details as DiagnosisDetails;
-  const ruleIds = [details.gold_rule_id, details.retrieved_rule_id].filter((x): x is string => !!x);
+  const ruleIds = [details.gold_rule_id, details.retrieved_rule_id, details.default_rule_id].filter(
+    (x): x is string => !!x,
+  );
   const { data: rules, error: rulesError } = await supabase
     .from("rules")
     .select("id, rule_text")
@@ -35,6 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     return Response.json({ error: rulesError.message }, { status: 500 });
   }
   const ruleTextById = new Map((rules ?? []).map((r) => [r.id, r.rule_text]));
+  const ruleRef = (id: string | null) => (id ? { id, ruleText: ruleTextById.get(id) ?? null } : null);
 
   return Response.json({
     text,
@@ -44,9 +47,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       topkThresholdUsed: diagnosis.topk_threshold_used,
       details,
     },
-    goldRule: { id: details.gold_rule_id, ruleText: ruleTextById.get(details.gold_rule_id) ?? null },
-    retrievedRule: details.retrieved_rule_id
-      ? { id: details.retrieved_rule_id, ruleText: ruleTextById.get(details.retrieved_rule_id) ?? null }
-      : null,
+    goldRule: ruleRef(details.gold_rule_id),
+    retrievedRule: ruleRef(details.retrieved_rule_id),
+    // Only meaningful (and only sent) when it differs from retrievedRule — the
+    // "다른 후보 규칙 때문에 판정이 바뀜" branch of cause ① (shared_outputs/p3/README.md).
+    defaultRule:
+      details.default_rule_id && details.default_rule_id !== details.retrieved_rule_id
+        ? ruleRef(details.default_rule_id)
+        : null,
   });
 }

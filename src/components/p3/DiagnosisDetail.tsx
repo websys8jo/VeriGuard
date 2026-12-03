@@ -21,7 +21,7 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
   if (error) return <div className="p-4 text-sm text-red-600">{error}</div>;
   if (!data) return null;
 
-  const { text, diagnosis, goldRule, retrievedRule } = data;
+  const { text, diagnosis, goldRule, retrievedRule, defaultRule } = data;
   const d = diagnosis.details;
   const sameRule = retrievedRule?.id === goldRule.id;
 
@@ -66,7 +66,10 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
       </div>
 
       <div className="rounded border border-neutral-200 p-2 text-xs dark:border-neutral-800">
-        <div className="mb-1 font-medium">{diagnosis.causeLabel}</div>
+        <div className="mb-1 font-medium">
+          {diagnosis.causeLabel}
+          {d.cause1_type && <span className="ml-1 font-normal text-neutral-500">— {d.cause1_type}</span>}
+        </div>
         <p className="text-neutral-600 dark:text-neutral-400">{d.reason}</p>
       </div>
 
@@ -82,6 +85,13 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
         <div>
           <div className="mb-1 font-medium text-xs">BFS가 찾은 규칙</div>
           <div className="rounded bg-purple-50 p-2 text-xs dark:bg-purple-950">{retrievedRule.ruleText ?? retrievedRule.id}</div>
+        </div>
+      )}
+
+      {defaultRule && (
+        <div>
+          <div className="mb-1 font-medium text-xs">판정을 실제로 정한 규칙 (다른 후보가 더 높은 위반확률)</div>
+          <div className="rounded bg-amber-50 p-2 text-xs dark:bg-amber-950">{defaultRule.ruleText ?? defaultRule.id}</div>
         </div>
       )}
 

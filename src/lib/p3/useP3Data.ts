@@ -54,6 +54,7 @@ export interface TextDetailResponse {
   };
   goldRule: { id: string; ruleText: string | null };
   retrievedRule: { id: string; ruleText: string | null } | null;
+  defaultRule: { id: string; ruleText: string | null } | null;
 }
 
 export function useTextDiagnosis(textId: string | null) {

@@ -41,6 +41,15 @@ export interface DiagnosisDetails {
   predicted_label: "violation" | "normal";
   gold_rule_id: string;
   retrieved_rule_id: string | null;
+  // The candidate BFS actually picked as the default-condition winner (highest
+  // violation_prob among candidates) — can differ from retrieved_rule_id (BFS's
+  // #1) when a tie/priority rule in the judge model swaps the winner. Only
+  // meaningful when it differs from retrieved_rule_id (12/02 addition).
+  default_rule_id: string | null;
+  // Which of cause ①'s two branches, only set when the stored cause is 1:
+  // "정답 규칙이 후보 상위 k 밖" (gold missed the candidate shortlist) vs a
+  // different candidate winning out over gold (fixed_by_gold = true in that case).
+  cause1_type: string | null;
   cause_k1: CauseCode;
   cause_k3: CauseCode;
   cause_k5: CauseCode;
