@@ -192,7 +192,7 @@ create table if not exists metrics_cache (
   split text not null,
   model_name text,
   condition text,
-  metric_name text not null, -- 'roc_auc' | 'pr_auc' | 'f1' | 'cohens_kappa_human' | 'topk1_acc' | 'topk3_acc' | 'bfs_efficiency'
+  metric_name text not null, -- 'roc_auc' | 'pr_auc' | 'f1' | 'cohens_kappa_human' | 'topk1_acc' | 'topk3_acc' | 'bfs_efficiency' | 'threshold'
   value double precision not null,
   n int not null,
   unique (source, split, model_name, condition, metric_name)

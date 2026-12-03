@@ -59,15 +59,20 @@ def metrics_long(metrics_df: pd.DataFrame) -> pd.DataFrame:
     test_* columns go to split='test' (n=test_n); dev_applied_f1 (the F1 at the
     threshold actually applied, not dev_best_f1) goes to split='dev' (n=dev_n) so
     the stored dev number matches what the test-split metrics were computed under.
+    `threshold` (dev-tuned, applied to test) rides along on the test split, since
+    that's the cutoff the test_* numbers were computed under — P4's threshold
+    explorer reads it as the "before" position on the slider.
     """
     rows = []
     for row in metrics_df.to_dict(orient="records"):
-        base = {"source": row["source"], "model_name": row["model_name"], "condition": "default"}
+        model_name = "team_judge" if row["model_name"] == "team_shieldgemma_2b" else row["model_name"]
+        base = {"source": row["source"], "model_name": model_name, "condition": "default"}
         for metric_name, value in [
             ("f1", row["test_f1"]),
             ("roc_auc", row["test_roc_auc"]),
             ("pr_auc", row["test_pr_auc_ap"]),
             ("cohens_kappa_human", row["test_human_kappa"]),
+            ("threshold", row["threshold"]),
         ]:
             rows.append({**base, "split": "test", "metric_name": metric_name, "value": value, "n": row["test_n"]})
         rows.append(

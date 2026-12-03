@@ -4,7 +4,7 @@ export async function GET() {
   const supabase = createAdminClient();
   const { data, error } = await supabase
     .from("rules")
-    .select("id, source, level, parent_id, rule_text")
+    .select("id, source, level, parentId:parent_id, ruleText:rule_text")
     .in("source", ["dna", "jigsaw"]);
 
   if (error) {
