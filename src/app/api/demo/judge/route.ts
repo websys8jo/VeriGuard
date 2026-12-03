@@ -1,6 +1,11 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { judgeWithGemini } from "@/lib/demo/gemini";
 
+// Vercel's default function timeout (10s on Hobby) is shorter than Gemini's
+// occasional response time; this route's own fetch already caps at 20s, so
+// give the function room to actually hit that cap instead of being killed first.
+export const maxDuration = 30;
+
 interface Body {
   text: string;
   source: "dna" | "jigsaw";
