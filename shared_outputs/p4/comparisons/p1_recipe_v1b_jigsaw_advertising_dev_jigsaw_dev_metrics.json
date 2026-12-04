@@ -1,0 +1,39 @@
+{
+  "revision_id": "p1_recipe_v1b_jigsaw_advertising_dev",
+  "source": "jigsaw",
+  "split": "dev",
+  "threshold": 0.1623800247907638,
+  "excluded_text_ids": [],
+  "baseline": {
+    "n": 1611,
+    "positive_n": 817,
+    "roc_auc": 0.7157375234700893,
+    "pr_auc_average_precision": 0.6914394025598889,
+    "f1_violation": 0.7130681818181818,
+    "cohen_kappa": 0.24108793363194392
+  },
+  "revised": {
+    "n": 1611,
+    "positive_n": 817,
+    "roc_auc": 0.7498049940033729,
+    "pr_auc_average_precision": 0.7179349272749255,
+    "f1_violation": 0.7227227227227228,
+    "cohen_kappa": 0.30762033910927955
+  },
+  "delta": {
+    "roc_auc": 0.03406747053328352,
+    "pr_auc_average_precision": 0.026495524715036578,
+    "f1_violation": 0.009654540904540987,
+    "cohen_kappa": 0.06653240547733563
+  },
+  "flip_counts": {
+    "corrected": 91,
+    "new_error": 39,
+    "still_correct": 966,
+    "still_wrong": 515
+  },
+  "baseline_input": "C:\\sejong-study\\ai-ethics-project\\VeriGuard\\shared_outputs\\p2\\judgments.csv",
+  "baseline_input_sha256": "4c59f69b28f14313ee6b47f13d6182fb1887749974b9af038b1288754d91b22f",
+  "revised_input": "C:\\sejong-study\\ai-ethics-project\\VeriGuard\\shared_outputs\\p4\\experiments\\p1_recipe_v1b_jigsaw_advertising_dev_final.csv",
+  "revised_input_sha256": "4943a1f697fdc705ef3ed5fa5fb8dbc7a6eaa97834138d8fbb9fbed9780ee468"
+}

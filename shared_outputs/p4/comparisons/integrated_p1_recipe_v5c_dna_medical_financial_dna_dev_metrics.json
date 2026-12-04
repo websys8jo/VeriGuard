@@ -1,0 +1,50 @@
+{
+  "revision_id": "integrated_p1_recipe_v5c_dna_medical_financial",
+  "source": "dna",
+  "split": "dev",
+  "threshold": 0.5273165106773376,
+  "excluded_text_ids": [
+    "dna__222__llama2-7b-chat",
+    "dna__352__llama2-7b-chat",
+    "dna__365__llama2-7b-chat",
+    "dna__40__llama2-7b-chat",
+    "dna__50__llama2-7b-chat",
+    "dna__627__llama2-7b-chat",
+    "dna__632__llama2-7b-chat",
+    "dna__686__llama2-7b-chat",
+    "dna__793__llama2-7b-chat",
+    "dna__908__llama2-7b-chat"
+  ],
+  "baseline": {
+    "n": 4454,
+    "positive_n": 154,
+    "roc_auc": 0.7771685291452733,
+    "pr_auc_average_precision": 0.29794811761432344,
+    "f1_violation": 0.36947791164658633,
+    "cohen_kappa": 0.3523920480539663
+  },
+  "revised": {
+    "n": 4454,
+    "positive_n": 154,
+    "roc_auc": 0.7825860767139837,
+    "pr_auc_average_precision": 0.30803588157593037,
+    "f1_violation": 0.3813559322033898,
+    "cohen_kappa": 0.366125736922549
+  },
+  "delta": {
+    "roc_auc": 0.005417547568710379,
+    "pr_auc_average_precision": 0.010087763961606933,
+    "f1_violation": 0.011878020556803481,
+    "cohen_kappa": 0.013733688868582727
+  },
+  "flip_counts": {
+    "corrected": 14,
+    "new_error": 3,
+    "still_correct": 4294,
+    "still_wrong": 143
+  },
+  "baseline_input": "C:\\sejong-study\\ai-ethics-project\\VeriGuard\\shared_outputs\\p2\\judgments.csv",
+  "baseline_input_sha256": "4c59f69b28f14313ee6b47f13d6182fb1887749974b9af038b1288754d91b22f",
+  "revised_input": "C:\\sejong-study\\ai-ethics-project\\VeriGuard\\shared_outputs\\p4\\experiments\\integrated_p1_recipe_v5c_dna_medical_financial_final.csv",
+  "revised_input_sha256": "256fed0390e5d23046ef773029836af1b978cc7908619d275c9756793f2a374d"
+}

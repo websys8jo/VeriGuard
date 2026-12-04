@@ -1,0 +1,39 @@
+{
+  "revision_id": "frozen_p4_dna_test_fixed_search",
+  "source": "dna",
+  "split": "test",
+  "threshold": 0.5273165106773376,
+  "excluded_text_ids": [],
+  "baseline": {
+    "n": 1170,
+    "positive_n": 39,
+    "roc_auc": 0.730451835226371,
+    "pr_auc_average_precision": 0.302864404818541,
+    "f1_violation": 0.3582089552238806,
+    "cohen_kappa": 0.33981576253838286
+  },
+  "revised": {
+    "n": 1170,
+    "positive_n": 39,
+    "roc_auc": 0.7315740551814822,
+    "pr_auc_average_precision": 0.3188044717210833,
+    "f1_violation": 0.39344262295081966,
+    "cohen_kappa": 0.3784994400895857
+  },
+  "delta": {
+    "roc_auc": 0.0011222199551111922,
+    "pr_auc_average_precision": 0.015940066902542294,
+    "f1_violation": 0.03523366772693909,
+    "cohen_kappa": 0.03868367755120283
+  },
+  "flip_counts": {
+    "corrected": 6,
+    "new_error": 0,
+    "still_correct": 1127,
+    "still_wrong": 37
+  },
+  "baseline_input": "C:\\sejong-study\\ai-ethics-project\\VeriGuard\\shared_outputs\\p2\\judgments.csv",
+  "baseline_input_sha256": "4c59f69b28f14313ee6b47f13d6182fb1887749974b9af038b1288754d91b22f",
+  "revised_input": "C:\\sejong-study\\ai-ethics-project\\VeriGuard\\shared_outputs\\p4\\experiments\\frozen_p4_dna_test_fixed_search_final.csv",
+  "revised_input_sha256": "98f39e95af4ce08bcafea975771e4e15be8778a9c95a1e255d47ffabf39c1c60"
+}

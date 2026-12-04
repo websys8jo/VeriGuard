@@ -1,0 +1,25 @@
+{
+  "method": "p1_jigsaw_kaggle_context_newline_two_rules_stored_plus_same_run_delta",
+  "source": "jigsaw",
+  "model": "sentence-transformers/all-roberta-large-v1",
+  "model_revision": "unavailable_not_pinned_in_p1_notebook",
+  "max_seq_length": 256,
+  "text_batch_size": 64,
+  "rule_batch_size": 32,
+  "pairs": 4058,
+  "edited_rule_ids": [
+    "jigsaw_minor_677797f76c2c"
+  ],
+  "replay_mean_abs_vs_stored": 5.199498236050676e-05,
+  "replay_max_abs_vs_stored": 0.000530630304718005,
+  "replay_pairs_abs_diff_above_0_01": 0,
+  "target_replay_mean_abs_vs_stored": 3.9691845127831605e-05,
+  "input_sha256": {
+    "shared_inputs/rule_similarity/jigsaw_texts.csv": "9f9285f820db03bc6d6e4d820cb3874f11d7b5e7e30dd8f508dc852a7fe131f8",
+    "shared_inputs/rule_similarity/splits.csv": "fd4a44dfb620d940a9499c040cd4a73f74e390677635dc35767af65829a1efb4",
+    "shared_inputs/rule_similarity/jigsaw_rules.csv": "5f4d53555d4419de6a4d21418656fbba80ca1a0dda97979ca01c931eb8d928f7",
+    "data/processed/jigsaw_similarity.csv": "8f9c7cb527e255f1385c860ffac7b96476dd05cb7c79872f44d5cb7bb64954ed",
+    "shared_outputs/p4/experiments/frozen_p4_jigsaw_rules.csv": "356b49e1e7733c6734040df80d16481b0a84e6b8786a32266005434648c84f7a"
+  },
+  "output_sha256": "ec53090548255536400605c133db6c002e53468f4a32e5a96b5f17cb31a38afa"
+}

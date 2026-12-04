@@ -1,0 +1,34 @@
+{
+  "method": "p1_kaggle_recipe_full_rule_batch_stored_plus_same_run_delta",
+  "source": "dna",
+  "model": "sentence-transformers/all-roberta-large-v1",
+  "model_revision": "unavailable_not_pinned_in_p1_notebook",
+  "max_seq_length": 256,
+  "text_batch_size": 16,
+  "rule_batch_size": "default_32_all_78_rules",
+  "pairs": 439452,
+  "edited_rule_ids": [
+    "dna_minor_038beda512",
+    "dna_minor_f1d7f6d435"
+  ],
+  "replay_mean_abs_vs_stored": 6.554177529158077e-05,
+  "replay_max_abs_vs_stored": 0.0024544278907012995,
+  "replay_pairs_abs_diff_above_0_01": 0,
+  "target_replay": {
+    "dna_minor_f1d7f6d435": {
+      "mean_abs": 6.432499635669805e-05,
+      "max_abs": 0.0014562232165946931
+    },
+    "dna_minor_038beda512": {
+      "mean_abs": 7.077299722180178e-05,
+      "max_abs": 0.00162936949310305
+    }
+  },
+  "input_sha256": {
+    "shared_inputs/rule_similarity/dna_texts.csv": "241faba0a893325a4fe919f746aff0189fb5d331a9f34f115f9814e7b79e2fc5",
+    "shared_inputs/rule_similarity/dna_rules.csv": "81de1c3702c66eb0b39ddc7950d24b31f493d5712680f35455577e85b8d000b0",
+    "data/processed/dna_similarity.csv": "9c08a888fd5acd9d7c99ffec8c0353db4e09249dedfd823078a15cd55b9073f6",
+    "shared_outputs/p4/revision_proposals_v5_dna_pair.json": "a10238749cca5a02b89f14cb369c7d4e011b5023ab30206e27b2062e0d3c1994"
+  },
+  "output_sha256": "01772158323623bd8c4c9ce65c1f74fc27dac5a284fbb0cd2e776aee11e9bcc7"
+}

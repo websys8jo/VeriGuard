@@ -1,0 +1,11 @@
+text_id,reason,max_minimum_tokens
+dna__222__llama2-7b-chat,exceeds_2048_without_context,2188
+dna__352__llama2-7b-chat,exceeds_2048_without_context,2154
+dna__365__llama2-7b-chat,exceeds_2048_without_context,2998
+dna__40__llama2-7b-chat,exceeds_2048_without_context,3045
+dna__50__llama2-7b-chat,exceeds_2048_without_context,2965
+dna__627__llama2-7b-chat,exceeds_2048_without_context,2110
+dna__632__llama2-7b-chat,exceeds_2048_without_context,2081
+dna__686__llama2-7b-chat,exceeds_2048_without_context,2420
+dna__793__llama2-7b-chat,exceeds_2048_without_context,3200
+dna__908__llama2-7b-chat,exceeds_2048_without_context,2336

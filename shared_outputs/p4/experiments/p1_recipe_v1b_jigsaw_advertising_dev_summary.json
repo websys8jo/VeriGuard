@@ -1,0 +1,21 @@
+{
+  "source": "jigsaw",
+  "split": "dev",
+  "revision_id": "p1_recipe_v1b_jigsaw_advertising",
+  "texts": 1611,
+  "edited_rule_ids": [
+    "jigsaw_minor_677797f76c2c"
+  ],
+  "original_p2_replay_mismatches": 0,
+  "new_eligible_pairs": 193,
+  "removed_eligible_pairs": 4,
+  "score_origins": {
+    "edited_old_eligible": 1383,
+    "stored_original_candidate": 1593,
+    "edited_newly_eligible": 193
+  },
+  "status": "p1_reproduced_search_delta_and_judgment_combination",
+  "caution": "P1 notebook did not pin model revision; baseline replay agrees within 0.01 for every pair.",
+  "p1_replay_mean_abs_vs_stored": 5.199498236050676e-05,
+  "p1_replay_max_abs_vs_stored": 0.000530630304718005
+}

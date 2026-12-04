@@ -1,0 +1,5 @@
+﻿source,split,model_name,condition,n,n_violation,roc_auc,pr_auc_average_precision,input_file,delta_roc_auc_vs_default,delta_pr_auc_vs_default
+dna,dev,team_shieldgemma_2b,default,4464,154,0.7766489890619821,0.29744234545711473,C:/sejong-study/ai-ethics-project/VeriGuard/shared_outputs/p2/judgments.csv,0.0,0.0
+dna,dev,team_shieldgemma_2b,rule_excluded,4464,154,0.6576588724500557,0.1404415118784313,C:/sejong-study/ai-ethics-project/VeriGuard/shared_outputs/p4/reference_inputs/judgments_rule_excluded_dna_dev_aggregated.csv,-0.11899011661192638,-0.15700083357868344
+dna,dev,team_shieldgemma_2b,rule_sentence_only,4464,154,0.6797706933437792,0.27629138069594056,C:/sejong-study/ai-ethics-project/VeriGuard/shared_outputs/p4/reference_inputs/judgments_dna_a_dev.csv,-0.09687829571820294,-0.021150964761174174
+dna,dev,team_shieldgemma_2b,rule_sentence_examples,4464,154,0.7241623225961973,0.31141760696816334,C:/sejong-study/ai-ethics-project/VeriGuard/shared_outputs/p4/reference_inputs/judgments_dna_b_dev.csv,-0.052486666465784815,0.013975261511048609

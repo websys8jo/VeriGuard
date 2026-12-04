@@ -1,0 +1,27 @@
+{
+  "source": "jigsaw",
+  "split": "dev",
+  "baseline_threshold": 0.1623800247907638,
+  "whatif_threshold": 0.2,
+  "baseline": {
+    "n": 1611,
+    "positive_n": 817,
+    "roc_auc": 0.7157375234700893,
+    "pr_auc_average_precision": 0.6914394025598889,
+    "f1_violation": 0.7130681818181818,
+    "cohen_kappa": 0.24108793363194392
+  },
+  "whatif": {
+    "n": 1611,
+    "positive_n": 817,
+    "roc_auc": 0.7157375234700893,
+    "pr_auc_average_precision": 0.6914394025598889,
+    "f1_violation": 0.7117296222664016,
+    "cohen_kappa": 0.27494486700571585
+  },
+  "flip_counts": {
+    "corrected": 63,
+    "new_error": 37
+  },
+  "note": "Threshold-only change; probabilities and therefore ROC-AUC/PR-AUC are unchanged."
+}
