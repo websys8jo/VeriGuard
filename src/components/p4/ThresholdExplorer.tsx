@@ -2,12 +2,21 @@
 
 import { useEffect, useState } from "react";
 import { useThresholdCompare, useThresholdSweep, type ConfusionMetrics, type ThresholdCompareResponse } from "@/lib/p4/useP4Data";
-import { AdjustedGlyph, AppliedGlyph, PLOT_INSET, SERIES, ThresholdCurve } from "./ThresholdCurve";
+import { AdjustedGlyph, AppliedGlyph, ChartLegend, SERIES, ThresholdCurve } from "./ThresholdCurve";
 
 const COMPARE_DEBOUNCE_MS = 180;
 
 function pct(v: number) {
   return `${(v * 100).toFixed(1)}%`;
+}
+
+/** Precision is undefined when nothing is predicted as a violation (tp+fp=0);
+ * the API reports 0 there — show a dash rather than a misleading 0.0%. */
+function hasValue(m: ConfusionMetrics, key: "precision" | "recall" | "f1") {
+  return key !== "precision" || m.tp + m.fp > 0;
+}
+function metricText(m: ConfusionMetrics, key: "precision" | "recall" | "f1") {
+  return hasValue(m, key) ? pct(m[key]) : "–";
 }
 
 /** Signed percentage-point delta, fixed width: "+3.2%p", "−0.4%p", "±0.0%p". */
@@ -80,9 +89,13 @@ function MetricTable({ before, after, pending }: { before: ConfusionMetrics | nu
                 {s.label}
               </span>
             </td>
-            <td className={`${cell} font-mono text-[15px] tabular-nums text-neutral-500`}>{before ? pct(before[s.key]) : "–"}</td>
-            <td className={`${cell} font-mono text-[17px] font-medium tabular-nums`}>{after ? pct(after[s.key]) : "–"}</td>
-            <td className={cell}>{before && after ? <DeltaCell d={after[s.key] - before[s.key]} /> : <span className="text-neutral-300">–</span>}</td>
+            <td className={`${cell} font-mono text-[15px] tabular-nums text-neutral-500`}>{before ? metricText(before, s.key) : "–"}</td>
+            <td className={`${cell} font-mono text-[17px] font-medium tabular-nums`}>{after ? metricText(after, s.key) : "–"}</td>
+            <td className={cell}>{before && after && hasValue(before, s.key) && hasValue(after, s.key) ? (
+                <DeltaCell d={after[s.key] - before[s.key]} />
+              ) : (
+                <span className="text-neutral-300 dark:text-neutral-600">–</span>
+              )}</td>
           </tr>
         ))}
       </tbody>
@@ -193,16 +206,24 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-neutral-200 px-5 pb-4 pt-4 dark:border-neutral-800">
-        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <h2 className="text-[15px] font-semibold tracking-tight">임계값 민감도</h2>
-          <span className="font-mono text-xs text-neutral-500 tabular-nums">
-            team_judge · {source === "dna" ? "Do-Not-Answer" : "Jigsaw ACRC"} · {split} · n={sweep.n}
-          </span>
+      <div className="rounded-xl border border-neutral-200 bg-neutral-50/60 p-4 dark:border-neutral-800 dark:bg-neutral-900/40">
+        {/* 제목 · 조작 안내 · 범례를 한 묶음으로 (P3 오판 지도와 같은 구성) */}
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+          <div>
+            <h2 className="text-[15px] font-semibold tracking-tight">임계값 민감도</h2>
+            <p className="mt-0.5 text-xs text-neutral-500">
+              차트를 드래그하거나 슬라이더·방향키로 조정
+              <span className="mx-1.5 text-neutral-300 dark:text-neutral-700">|</span>
+              <span className="tabular-nums">
+                team_judge · {source === "dna" ? "Do-Not-Answer" : "Jigsaw ACRC"} · {split} · n={sweep.n}
+              </span>
+            </p>
+          </div>
+          <ChartLegend />
         </div>
 
         {/* 적용값 · 조정값 · 되돌리기: fixed-width numbers so nothing shifts while sliding */}
-        <div className="mb-4 grid grid-cols-2 items-stretch overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
+        <div className="mb-3 grid grid-cols-2 items-stretch overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950">
           <div className="px-4 py-3">
             <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
               <AppliedGlyph />
@@ -210,22 +231,22 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
             </div>
             <div className="mt-1 font-mono text-[22px] font-medium tabular-nums text-neutral-600 dark:text-neutral-300">{applied.toFixed(3)}</div>
           </div>
-          <div className="border-l border-neutral-200 px-4 py-3 dark:border-neutral-800">
-            <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
-              <AdjustedGlyph />
-              현재 조정값
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-l border-neutral-200 px-4 py-3 dark:border-neutral-800">
+            <div>
+              <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <AdjustedGlyph />
+                현재 조정값
+              </div>
+              <div className="mt-1 flex items-baseline gap-2">
+                <output htmlFor="threshold-slider" className="font-mono text-[22px] font-semibold tabular-nums">
+                  {current.toFixed(3)}
+                </output>
+                <span className={`w-[6ch] font-mono text-xs tabular-nums ${isAdjusted ? "text-neutral-500" : "invisible"}`}>
+                  {diff >= 0 ? "+" : "−"}
+                  {Math.abs(diff).toFixed(3)}
+                </span>
+              </div>
             </div>
-            <div className="mt-1 flex items-baseline gap-2">
-              <output htmlFor="threshold-slider" className="font-mono text-[22px] font-semibold tabular-nums">
-                {current.toFixed(3)}
-              </output>
-              <span className={`font-mono text-xs tabular-nums ${isAdjusted ? "text-neutral-500" : "invisible"}`}>
-                {diff >= 0 ? "+" : "−"}
-                {Math.abs(diff).toFixed(3)}
-              </span>
-            </div>
-          </div>
-          <div className="col-span-2 flex items-center justify-end border-t border-neutral-200 px-4 py-2 dark:border-neutral-800 2xl:col-span-1 2xl:border-l 2xl:border-t-0">
             <button
               onClick={() => setTouched(null)}
               disabled={!isAdjusted}
@@ -236,21 +257,29 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
           </div>
         </div>
 
-        <ThresholdCurve curve={sweep.curve} appliedThreshold={applied} selected={current} onSelect={setTouched} />
-
-        <div className="mt-2" style={{ paddingLeft: PLOT_INSET.left, paddingRight: PLOT_INSET.right }}>
-          <input
-            id="threshold-slider"
-            type="range"
-            min={0}
-            max={1}
-            step={0.01}
-            value={current}
-            onChange={(e) => setTouched(Number(e.target.value))}
-            aria-label="현재 조정값 (판정 임계값)"
-            aria-valuetext={`조정값 ${current.toFixed(2)}, 적용값 ${applied.toFixed(3)}`}
-            className="vg-range"
-          />
+        <div className="rounded-lg border border-neutral-200 bg-white px-2 pb-3 pt-2 dark:border-neutral-800 dark:bg-neutral-950">
+          <ThresholdCurve
+            curve={sweep.curve}
+            appliedThreshold={applied}
+            selected={current}
+            onSelect={setTouched}
+            exactAtSelected={state.kind === "ready" ? state.data.after : null}
+            // shrink on short presentation screens so the metric table stays on the first screen
+            height="clamp(220px, calc(100vh - 580px), 300px)"
+          >
+            <input
+              id="threshold-slider"
+              type="range"
+              min={0}
+              max={1}
+              step={0.01}
+              value={current}
+              onChange={(e) => setTouched(Number(e.target.value))}
+              aria-label="현재 조정값 (판정 임계값)"
+              aria-valuetext={`조정값 ${current.toFixed(2)}, 적용값 ${applied.toFixed(3)}`}
+              className="vg-range"
+            />
+          </ThresholdCurve>
         </div>
       </div>
 
