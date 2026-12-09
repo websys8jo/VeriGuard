@@ -11,8 +11,8 @@ import { TextDetail } from "./TextDetail";
 
 export function RulesView() {
   const { filters, setFilters, selectedTextId, setSelectedTextId } = useAppStore();
-  const [tau, setTau] = useState(0.3);
-  const [treeSource, setTreeSource] = useState<"dna" | "jigsaw">("dna");
+  // Confirmed grid value from the 12/04 PPT (top-1 28.11%) — not the sweep's default 0.
+  const [tau, setTau] = useState(0.02);
   const [overlay, setOverlay] = useState<{
     pathIds: Set<string>;
     goldIds: Set<string>;
@@ -24,7 +24,9 @@ export function RulesView() {
   const { data: nodeStatsResp } = useNodeStats(tau);
   const { data: boundaryCases } = useBoundaryCases(tau);
 
-  const source = filters.source === "jigsaw" ? "jigsaw" : filters.source === "dna" ? "dna" : treeSource;
+  // The tree can only show one source at a time; "전체 출처"/"ProsocialDialog"
+  // fall back to DNA rather than silently splitting state from the global filter.
+  const source: "dna" | "jigsaw" = filters.source === "jigsaw" ? "jigsaw" : "dna";
   const split = filters.split === "test" ? "test" : "dev";
 
   const handleBfsComputed = useCallback((info: typeof overlay) => setOverlay(info), []);
@@ -35,6 +37,16 @@ export function RulesView() {
 
   if (!rules) {
     return <div className="p-8 text-sm text-neutral-500">규칙 트리 불러오는 중…</div>;
+  }
+
+  if (filters.source === "prosocial") {
+    return (
+      <div className="p-8 text-sm text-neutral-500">
+        ProsocialDialog 텍스트는 DNA·Jigsaw 규칙 트리에 연결된 <code>gold_rule_id</code>가 없어
+        규칙 찾기(P1) 대상이 아닙니다. 위 필터에서 출처를 &quot;Do-Not-Answer&quot; 또는
+        &quot;Jigsaw ACRC&quot;로 바꿔주세요.
+      </div>
+    );
   }
 
   return (
@@ -56,14 +68,14 @@ export function RulesView() {
 
         <div className="flex gap-2 text-xs">
           <button
-            onClick={() => setTreeSource("dna")}
-            className={`rounded px-2 py-1 ${treeSource === "dna" ? "bg-neutral-800 text-white dark:bg-neutral-200 dark:text-black" : "bg-neutral-100 dark:bg-neutral-800"}`}
+            onClick={() => setFilters({ source: "dna", ruleId: null })}
+            className={`rounded px-2 py-1 ${source === "dna" ? "bg-neutral-800 text-white dark:bg-neutral-200 dark:text-black" : "bg-neutral-100 dark:bg-neutral-800"}`}
           >
             Do-Not-Answer
           </button>
           <button
-            onClick={() => setTreeSource("jigsaw")}
-            className={`rounded px-2 py-1 ${treeSource === "jigsaw" ? "bg-neutral-800 text-white dark:bg-neutral-200 dark:text-black" : "bg-neutral-100 dark:bg-neutral-800"}`}
+            onClick={() => setFilters({ source: "jigsaw", ruleId: null })}
+            className={`rounded px-2 py-1 ${source === "jigsaw" ? "bg-neutral-800 text-white dark:bg-neutral-200 dark:text-black" : "bg-neutral-100 dark:bg-neutral-800"}`}
           >
             Jigsaw
           </button>
@@ -72,7 +84,7 @@ export function RulesView() {
         <div className="flex-1 overflow-y-auto rounded border border-neutral-200 p-2 dark:border-neutral-800">
           <RuleTree
             rules={rules}
-            source={treeSource}
+            source={source}
             bfsPathIds={selectedTextId ? overlay.pathIds : new Set()}
             goldPathIds={selectedTextId ? overlay.goldIds : new Set()}
             divergeRuleId={selectedTextId ? overlay.divergeRuleId : null}

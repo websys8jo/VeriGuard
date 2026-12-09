@@ -1,7 +1,16 @@
 "use client";
 
+import { useState } from "react";
 import type { RuleNode } from "@/lib/rules/tree";
 import { childrenOf, rootsOf } from "@/lib/rules/tree";
+
+/** Rule sentences are often "Short Label:\n\nSub-label: long explanation…" —
+ * pull the leading label out so the tree can show that instead of a mid-sentence
+ * truncation, with the full text available on demand. */
+function shortLabel(ruleText: string): string {
+  const head = ruleText.split(/[:\n]/)[0]?.trim() || ruleText.trim();
+  return head.length > 48 ? `${head.slice(0, 48)}…` : head;
+}
 
 interface Props {
   rules: RuleNode[];
@@ -42,16 +51,20 @@ function Node({
   const isGold = goldPathIds.has(node.id);
   const isDiverge = divergeRuleId === node.id;
   const acc = nodeAccuracy.get(node.id);
+  const label = shortLabel(node.ruleText);
+  const hasMore = node.ruleText.trim() !== label.replace(/…$/, "").trim();
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <div style={{ marginLeft: depth * 16 }}>
-      <button
-        onClick={() => onSelectRule?.(node.id)}
+      <div
         className={`my-0.5 flex w-full items-center gap-2 rounded px-2 py-1 text-left text-sm ${accuracyColor(acc)} ${
           selectedRuleId === node.id ? "ring-2 ring-blue-500" : ""
         } ${isDiverge ? "ring-2 ring-red-500" : ""}`}
       >
-        <span className="truncate">{node.ruleText}</span>
+        <button onClick={() => onSelectRule?.(node.id)} className="min-w-0 flex-1 truncate text-left">
+          {label}
+        </button>
         {isGold && <span className="shrink-0 rounded bg-blue-600 px-1 text-[10px] text-white">정답</span>}
         {isBfs && <span className="shrink-0 rounded bg-purple-600 px-1 text-[10px] text-white">BFS</span>}
         {acc && acc.nGold > 0 && (
@@ -59,7 +72,21 @@ function Node({
             {acc.nCorrect}/{acc.nGold}
           </span>
         )}
-      </button>
+        {hasMore && (
+          <button
+            onClick={() => setExpanded((e) => !e)}
+            aria-label={expanded ? "전체 문장 접기" : "전체 문장 펼치기"}
+            className="shrink-0 rounded px-1 text-[10px] text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200"
+          >
+            {expanded ? "▾" : "▸"}
+          </button>
+        )}
+      </div>
+      {expanded && (
+        <p className="mb-1 ml-2 rounded bg-neutral-50 p-2 text-xs leading-relaxed whitespace-pre-wrap text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+          {node.ruleText}
+        </p>
+      )}
       {children.map((c) => (
         <Node
           key={c.id}

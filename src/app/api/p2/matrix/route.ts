@@ -60,6 +60,8 @@ export async function GET(request: Request) {
         meanProb: agg.sumProb / agg.n,
         violationRate: agg.nViolation / agg.n,
         accuracy: agg.nLabeled > 0 ? agg.nCorrect / agg.nLabeled : null,
+        nLabeled: agg.nLabeled,
+        nWrong: agg.nLabeled - agg.nCorrect,
       };
     });
 

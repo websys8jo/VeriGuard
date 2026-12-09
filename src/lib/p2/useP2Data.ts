@@ -12,6 +12,8 @@ export interface MatrixCell {
   meanProb: number;
   violationRate: number;
   accuracy: number | null;
+  nLabeled: number;
+  nWrong: number;
 }
 
 export interface MatrixResponse {
@@ -103,6 +105,47 @@ export function useCellTexts(
 
 export function useHierarchy(params: { model: ModelName; split: string }) {
   return useFetch<HierarchyResponse>(`/api/p2/hierarchy?${qs({ model: params.model, split: params.split })}`);
+}
+
+export interface SourceMetricsRow {
+  model: ModelName;
+  n: number | null;
+  rocAuc: number | null;
+  prAuc: number | null;
+  f1: number | null;
+  kappaHuman: number | null;
+}
+
+export interface SourceMetricsResponse {
+  source: string | null;
+  split: "dev" | "test";
+  rows: SourceMetricsRow[];
+  supported: boolean;
+}
+
+export function useSourceMetrics(params: { source: string; split: string }) {
+  return useFetch<SourceMetricsResponse>(`/api/p2/metrics?${qs(params)}`);
+}
+
+export interface ResponseLlmCell {
+  responseLlm: string;
+  ruleId: string;
+  n: number;
+  violationRate: number;
+  accuracy: number | null;
+  nLabeled: number;
+  nWrong: number;
+}
+
+export interface ResponseLlmMatrixResponse {
+  level: "major" | "mid";
+  responseLlms: string[];
+  categories: { id: string; source: "dna" | "jigsaw"; ruleText: string }[];
+  cells: ResponseLlmCell[];
+}
+
+export function useResponseLlmMatrix(params: { level: "major" | "mid"; split: string }) {
+  return useFetch<ResponseLlmMatrixResponse>(`/api/p2/response-llm-matrix?${qs(params)}`);
 }
 
 export function useScatter(

@@ -24,11 +24,13 @@ export function JudgmentMatrix({ matrix, selected, onSelectCell }: Props) {
   function cell(modelId: string, ruleId: string): HeatCell | undefined {
     const c = cellByKey.get(`${modelId}\u0000${ruleId}`);
     if (!c) return { value: null, display: "–" };
+    if (c.accuracy === null) return { value: null, display: "–", sub: `n=${c.n} (라벨 없음)` };
+    const errorRate = 1 - c.accuracy;
     return {
       value: c.accuracy,
-      display: c.accuracy !== null ? `${(c.accuracy * 100).toFixed(0)}%` : "–",
-      sub: `n=${c.n}`,
-      title: `${MODEL_LABELS[modelId as keyof typeof MODEL_LABELS]} · ${c.n}건 중 사람 라벨과 ${(((c.accuracy ?? 0) * 100)).toFixed(0)}% 일치`,
+      display: `${Math.round(errorRate * 100)}%`,
+      sub: `${c.nWrong}/${c.nLabeled}건`,
+      title: `${MODEL_LABELS[modelId as keyof typeof MODEL_LABELS]} · 오판 ${c.nWrong}건 / 평가 ${c.nLabeled}건 · 오판율 ${Math.round(errorRate * 100)}%`,
     };
   }
 
@@ -41,7 +43,7 @@ export function JudgmentMatrix({ matrix, selected, onSelectCell }: Props) {
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 bg-neutral-50 px-3 py-2 dark:border-neutral-800 dark:bg-neutral-900/60">
         <div className="text-sm font-medium">모델 × 규칙 행렬</div>
-        <HeatmapLegend lowLabel="0%" highLabel="100%" caption="사람 라벨과의 일치율" />
+        <HeatmapLegend lowLabel="오판율 높음" highLabel="오판율 낮음" caption="칸 숫자 = 오판율(오판 건수/평가 건수) · 색 = 정확도" />
       </div>
       <div className="overflow-x-auto p-3">
         <Heatmap

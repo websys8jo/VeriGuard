@@ -71,15 +71,25 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
           <span className="text-xs text-neutral-500">n={sweep.n}</span>
         </div>
         <ThresholdCurve curve={sweep.curve} appliedThreshold={applied} selected={current} onSelect={setTouched} />
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={current}
-          onChange={(e) => setTouched(Number(e.target.value))}
-          className="mt-3 w-full"
-        />
+        <div className="mt-3 flex items-center gap-3">
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.01}
+            value={current}
+            onChange={(e) => setTouched(Number(e.target.value))}
+            className="flex-1"
+          />
+          {touched !== null && (
+            <button
+              onClick={() => setTouched(null)}
+              className="shrink-0 rounded border border-neutral-300 px-2 py-1 text-[11px] text-neutral-500 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"
+            >
+              적용값으로 되돌리기
+            </button>
+          )}
+        </div>
       </div>
 
       {compare && !compareLoading && (
@@ -91,7 +101,22 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
 
           <div className="overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
             <div className="border-b border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-medium dark:border-neutral-800 dark:bg-neutral-900/60">
-              뒤집히는 판정 <span className="font-mono tabular-nums text-neutral-500">({compare.flipped.length}건)</span>
+              <div className="flex items-baseline justify-between">
+                <span>뒤집히는 판정 <span className="font-mono tabular-nums text-neutral-500">({compare.flipped.length}건)</span></span>
+                {compare.flipped.length > 0 &&
+                  (() => {
+                    const isCorrect = (predicted: boolean, human: "violation" | "normal") => predicted === (human === "violation");
+                    const fixed = compare.flipped.filter((f) => !isCorrect(f.beforePredicted, f.humanLabel) && isCorrect(f.afterPredicted, f.humanLabel)).length;
+                    const newlyWrong = compare.flipped.filter((f) => isCorrect(f.beforePredicted, f.humanLabel) && !isCorrect(f.afterPredicted, f.humanLabel)).length;
+                    return (
+                      <span className="font-normal">
+                        <span className="text-status-good">맞게 바뀐 {fixed}건</span>
+                        <span className="mx-1 text-neutral-300 dark:text-neutral-700">·</span>
+                        <span className="text-status-critical">새로 틀린 {newlyWrong}건</span>
+                      </span>
+                    );
+                  })()}
+              </div>
             </div>
             <div className="max-h-[320px] overflow-y-auto">
               {compare.flipped.length === 0 ? (

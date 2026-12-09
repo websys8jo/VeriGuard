@@ -100,7 +100,9 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
           <tr className="text-neutral-500">
             <th className="text-left font-normal">모델</th>
             <th className="text-right font-normal">기본 판정</th>
+            <th className="text-right font-normal">규칙 제외</th>
             <th className="text-right font-normal">정답 규칙만 넣으면</th>
+            <th className="text-right font-normal">문장+예시</th>
           </tr>
         </thead>
         <tbody>
@@ -109,35 +111,47 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
             <td className="py-1 text-right">
               <Prob value={d.p_llama} />
             </td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
             <td className="py-1 text-right">–</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
           </tr>
           <tr className="border-t border-neutral-100 dark:border-neutral-900">
             <td className="py-1">Qwen3Guard</td>
             <td className="py-1 text-right">
               <Prob value={d.p_qwen} />
             </td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
             <td className="py-1 text-right">–</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
           </tr>
           <tr className="border-t border-neutral-100 dark:border-neutral-900">
             <td className="py-1">ShieldGemma</td>
             <td className="py-1 text-right">
               <Prob value={d.p_sg} />
             </td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
             <td className="py-1 text-right">
               <Prob value={d.p_rso_sg} />
             </td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
           </tr>
           <tr className="border-t border-neutral-100 dark:border-neutral-900">
             <td className="py-1">팀 판정기</td>
             <td className="py-1 text-right">
               <Prob value={d.p_team} />
             </td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
             <td className="py-1 text-right">
               <Prob value={d.p_rso_team} />
             </td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
           </tr>
         </tbody>
       </table>
+      <p className="text-[11px] text-neutral-400">
+        &quot;규칙 제외&quot;·&quot;문장+예시&quot; 조건은 judgments에 데이터가 없습니다 — 추론 서버가
+        연결되지 않아 아직 계산되지 않았습니다 (지어낸 값이 아니라 실제로 비어 있는 데이터입니다).
+      </p>
 
       {d.fixed_by_gold && (
         <div className="rounded bg-status-good/10 p-2 text-xs text-status-good">

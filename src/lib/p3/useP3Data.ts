@@ -60,3 +60,22 @@ export interface TextDetailResponse {
 export function useTextDiagnosis(textId: string | null) {
   return useFetch<TextDetailResponse>(textId ? `/api/p3/text/${encodeURIComponent(textId)}` : null);
 }
+
+export interface CoordPoint {
+  textId: string;
+  source: "dna" | "jigsaw";
+  split: "dev" | "test";
+  x: number;
+  y: number;
+  causeCode: 1 | 2 | 3 | 4;
+  goldRuleId: string;
+}
+
+export interface CoordsResponse {
+  k: K;
+  points: CoordPoint[];
+}
+
+export function useCoords(params: { source: string; k: K }) {
+  return useFetch<CoordsResponse>(`/api/p3/coords?${qs({ source: params.source, k: String(params.k) })}`);
+}

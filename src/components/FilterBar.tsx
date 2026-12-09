@@ -1,6 +1,7 @@
 "use client";
 
 import { useAppStore } from "@/lib/store/useAppStore";
+import { useRules } from "@/lib/rules/useP1Data";
 
 const sources = [
   { value: "all", label: "전체 출처" },
@@ -31,6 +32,11 @@ const correctness = [
 
 export function FilterBar() {
   const { filters, setFilters, resetFilters } = useAppStore();
+  const { data: rules } = useRules();
+
+  const ruleOptions = (rules ?? [])
+    .filter((r) => filters.source === "all" || r.source === filters.source)
+    .sort((a, b) => (a.source === b.source ? a.level.localeCompare(b.level) : a.source.localeCompare(b.source)));
 
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
@@ -84,16 +90,23 @@ export function FilterBar() {
         ))}
       </select>
 
-      {filters.ruleId && (
-        <span className="rounded bg-blue-100 px-2 py-1 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-          규칙: {filters.ruleId}
-          <button
-            className="ml-2 font-bold"
-            onClick={() => setFilters({ ruleId: null })}
-            aria-label="규칙 필터 해제"
-          >
-            ×
-          </button>
+      <select
+        className="max-w-[220px] rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
+        value={filters.ruleId ?? ""}
+        onChange={(e) => setFilters({ ruleId: e.target.value || null })}
+      >
+        <option value="">전체 규칙</option>
+        {ruleOptions.map((r) => (
+          <option key={r.id} value={r.id}>
+            [{r.source === "dna" ? "DNA" : "JIG"}·{r.level}] {r.ruleText.split(/[:\n]/)[0]?.trim().slice(0, 40)}
+          </option>
+        ))}
+      </select>
+
+      {filters.source === "prosocial" && (
+        <span className="rounded bg-amber-100 px-2 py-1 text-amber-800 dark:bg-amber-950 dark:text-amber-200">
+          ProsocialDialog는 규칙(gold_rule_id)이 없어 규칙 찾기·판정 비교·오판 진단 화면에 적용되지
+          않습니다. 사람 라벨 일치 통계만 집계됩니다.
         </span>
       )}
 
