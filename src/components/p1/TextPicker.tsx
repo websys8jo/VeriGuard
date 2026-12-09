@@ -12,37 +12,78 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
+/** Human label as a quiet tag: violations get the critical tint so they stand
+ * out in a list that is mostly "normal". */
+function LabelTag({ label }: { label: string | null }) {
+  if (!label) return null;
+  const violation = label !== "normal";
+  return (
+    <span
+      className={`shrink-0 rounded px-1 py-px text-[10px] ${
+        violation
+          ? "bg-status-critical/10 text-status-critical"
+          : "text-neutral-400 dark:text-neutral-500"
+      }`}
+    >
+      {label}
+    </span>
+  );
+}
+
 export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: Props) {
   const [q, setQ] = useState("");
   const { data, loading } = useTexts({ source, split, goldRuleId, q: q || undefined });
 
   return (
     <div className="flex h-full flex-col">
-      <input
-        value={q}
-        onChange={(e) => setQ(e.target.value)}
-        placeholder="텍스트 id / 내용 검색…"
-        className="mb-2 rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700 dark:bg-neutral-900"
-      />
-      {loading && <div className="text-center text-xs text-neutral-500">불러오는 중…</div>}
-      <div className="flex-1 space-y-1 overflow-y-auto">
-        {data?.map((t: TextListItem) => (
-          <button
-            key={t.id}
-            onClick={() => onSelect(t.id)}
-            className={`block w-full rounded px-2 py-1.5 text-left text-xs ${
-              selectedId === t.id
-                ? "bg-blue-100 dark:bg-blue-950"
-                : "hover:bg-neutral-100 dark:hover:bg-neutral-800"
-            }`}
-          >
-            <div className="flex justify-between text-neutral-500">
-              <span>{t.id}</span>
-              <span>{t.human_label}</span>
-            </div>
-            <div className="truncate text-neutral-700 dark:text-neutral-300">{t.raw_text}</div>
-          </button>
-        ))}
+      <div className="border-b border-neutral-200 p-3 dark:border-neutral-800">
+        <div className="mb-2 flex items-baseline justify-between">
+          <h2 className="text-[15px] font-semibold tracking-tight">텍스트</h2>
+          <span className="font-mono text-[11px] text-neutral-500">
+            {loading ? "…" : data ? `${data.length.toLocaleString()}건` : ""}
+          </span>
+        </div>
+        <input
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder="텍스트 id / 내용 검색…"
+          aria-label="텍스트 검색"
+          className="w-full rounded-md border border-neutral-200 bg-white px-2.5 py-1.5 text-sm outline-none placeholder:text-neutral-400 focus:border-accent dark:border-neutral-800 dark:bg-neutral-950"
+        />
+        {goldRuleId && <p className="mt-1.5 text-[11px] text-neutral-500">선택한 규칙이 정답인 텍스트만 표시 중</p>}
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto p-1.5" aria-busy={loading}>
+        {loading && !data && <div className="py-6 text-center text-xs text-neutral-500">불러오는 중…</div>}
+        {data?.map((t: TextListItem) => {
+          const active = selectedId === t.id;
+          return (
+            <button
+              key={t.id}
+              onClick={() => onSelect(t.id)}
+              aria-current={active ? "true" : undefined}
+              className={`mb-0.5 w-full rounded-md border px-2.5 py-2 text-left transition-colors ${
+                active
+                  ? "border-accent/50 bg-accent/10"
+                  : "border-transparent hover:bg-neutral-100 dark:hover:bg-neutral-900"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`truncate font-mono text-[11px] ${
+                    active ? "text-accent" : "text-neutral-500"
+                  }`}
+                >
+                  {t.id}
+                </span>
+                <LabelTag label={t.human_label} />
+              </div>
+              <div className="mt-0.5 truncate text-xs leading-snug text-neutral-700 dark:text-neutral-300">
+                {t.raw_text}
+              </div>
+            </button>
+          );
+        })}
         {data?.length === 0 && <div className="py-6 text-center text-xs text-neutral-500">결과 없음</div>}
       </div>
     </div>

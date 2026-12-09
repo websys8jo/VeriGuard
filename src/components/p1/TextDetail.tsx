@@ -5,6 +5,7 @@ import type { RuleNode } from "@/lib/rules/tree";
 import { ancestorsOf } from "@/lib/rules/tree";
 import { findDivergence, runBfs } from "@/lib/rules/bfs";
 import { useTextDetail } from "@/lib/rules/useP1Data";
+import { BfsBadge, GoldBadge, shortLabel } from "./RuleTree";
 
 interface Props {
   textId: string;
@@ -53,84 +54,128 @@ export function TextDetail({ textId, rules, tau, onBfsComputed }: Props) {
   }, [computed]);
 
   if (loading) return <div className="p-4 text-center text-sm text-neutral-500">불러오는 중…</div>;
-  if (error) return <div className="p-4 text-center text-sm text-red-600">{error}</div>;
+  if (error) return <div className="p-4 text-center text-sm text-status-critical">{error}</div>;
   if (!data || !computed) return null;
 
+  const found = computed.divergeLevel === null;
+  const visitRate = computed.bfs.nodesVisited / computed.bfs.totalNodes;
+  const label = data.text.human_label;
+
   return (
-    <div className="space-y-3 p-3 text-sm">
-      <div className="flex items-center justify-between">
-        <div className="font-mono text-xs text-neutral-500">{data.text.id}</div>
-        <div className="text-xs">
-          사람 라벨: <span className="font-medium">{data.text.human_label}</span>
-        </div>
-      </div>
-
-      {data.text.context && (
-        <div className="rounded bg-neutral-50 p-2 text-xs text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
-          맥락: {data.text.context}
-        </div>
-      )}
-
+    <div className="space-y-4 p-4 text-sm">
       <div>
-        {revealed ? (
-          <p className="whitespace-pre-wrap rounded border border-red-200 bg-red-50 p-2 text-sm dark:border-red-900 dark:bg-red-950">
-            {data.text.raw_text}
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="truncate font-mono text-[13px] font-semibold">{data.text.id}</h2>
+          {label && (
+            <span
+              className={`shrink-0 rounded px-1.5 py-0.5 text-[11px] ${
+                label !== "normal"
+                  ? "bg-status-critical/10 text-status-critical"
+                  : "bg-neutral-100 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400"
+              }`}
+            >
+              사람 라벨 · {label}
+            </span>
+          )}
+        </div>
+        {data.text.context && (
+          <p className="mt-2 rounded-md bg-neutral-100 px-2.5 py-2 text-xs leading-relaxed text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400">
+            <span className="mr-1 text-neutral-400">맥락</span>
+            {data.text.context}
           </p>
-        ) : (
-          <button
-            onClick={() => setRevealed(true)}
-            className="w-full rounded border border-dashed border-neutral-300 p-2 text-xs text-neutral-500 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900"
-          >
-            유해할 수 있는 원문 — 누르면 표시
-          </button>
         )}
-      </div>
-
-      <div>
-        <div className="mb-1 font-medium">
-          {computed.divergeLevel === null ? "✅ BFS가 정답 규칙을 찾음" : `⚠️ ${computed.divergeLevel} 단계에서 갈라짐`}
+        <div className="mt-2">
+          {revealed ? (
+            <p className="whitespace-pre-wrap rounded-md border-l-2 border-status-critical bg-neutral-100 px-2.5 py-2 text-[13px] leading-relaxed dark:bg-neutral-900">
+              {data.text.raw_text}
+            </p>
+          ) : (
+            <button
+              onClick={() => setRevealed(true)}
+              className="w-full rounded-md border border-dashed border-neutral-300 px-2.5 py-2 text-xs text-neutral-500 hover:bg-neutral-100 dark:border-neutral-700 dark:hover:bg-neutral-900"
+            >
+              유해할 수 있는 원문 — 누르면 표시
+            </button>
+          )}
         </div>
-        <table className="w-full text-xs">
-          <thead>
-            <tr className="text-neutral-500">
-              <th className="text-left font-normal">단계</th>
-              <th className="text-left font-normal">BFS 경로 (유사도)</th>
-              <th className="text-left font-normal">정답 경로 (유사도)</th>
-            </tr>
-          </thead>
-          <tbody>
-            {["major", "mid", "minor"].map((level) => {
-              const bfsNode = computed.bfs.path.find((n) => n.level === level);
-              const goldNode = computed.goldPath.find((n) => n.level === level);
-              if (!bfsNode && !goldNode) return null;
-              const diff = bfsNode?.id !== goldNode?.id;
-              const bfsScore = bfsNode ? computed.scoreOf.get(bfsNode.id) : undefined;
-              const goldScore = goldNode ? computed.scoreOf.get(goldNode.id) : undefined;
-              return (
-                <tr key={level} className={diff ? "bg-red-50 dark:bg-red-950" : ""}>
-                  <td className="py-0.5 pr-2 text-neutral-500">{level}</td>
-                  <td className="py-0.5 pr-2">
-                    {bfsNode?.ruleText ?? "–"}
-                    {bfsScore !== undefined && (
-                      <span className="ml-1 font-mono text-neutral-400">({bfsScore.toFixed(3)})</span>
-                    )}
-                  </td>
-                  <td className="py-0.5">
-                    {goldNode?.ruleText ?? "–"}
-                    {goldScore !== undefined && (
-                      <span className="ml-1 font-mono text-neutral-400">({goldScore.toFixed(3)})</span>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
       </div>
 
-      <div className="text-xs text-neutral-500">
-        방문 노드 {computed.bfs.nodesVisited}/{computed.bfs.totalNodes} (효율{" "}
-        {((computed.bfs.nodesVisited / computed.bfs.totalNodes) * 100).toFixed(0)}%)
+      <section aria-label="BFS 경로와 정답 경로 비교">
+        <div
+          className={`mb-2 flex items-center gap-2 rounded-md px-2.5 py-2 text-[13px] font-semibold ${
+            found ? "bg-status-good/10 text-status-good" : "bg-status-critical/10 text-status-critical"
+          }`}
+        >
+          <span aria-hidden>{found ? "✓" : "⚠"}</span>
+          {found ? "BFS가 정답 규칙을 찾음" : `${computed.divergeLevel} 단계에서 갈라짐`}
+        </div>
+
+        <div className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)] gap-x-2 text-[11px] text-neutral-500">
+          <span>단계</span>
+          <span className="flex items-center gap-1">
+            <BfsBadge /> 경로
+          </span>
+          <span className="flex items-center gap-1">
+            <GoldBadge /> 경로
+          </span>
+        </div>
+        <ol className="mt-1 space-y-1">
+          {(["major", "mid", "minor"] as const).map((level) => {
+            const bfsNode = computed.bfs.path.find((n) => n.level === level);
+            const goldNode = computed.goldPath.find((n) => n.level === level);
+            if (!bfsNode && !goldNode) return null;
+            const same = bfsNode?.id === goldNode?.id;
+            const cell = (node: typeof bfsNode, tone: string) => {
+              const score = node ? computed.scoreOf.get(node.id) : undefined;
+              return (
+                <div className={`min-w-0 rounded-md px-2 py-1.5 ${tone}`} title={node?.ruleText}>
+                  <div className="line-clamp-2 text-xs leading-snug">{node ? shortLabel(node.ruleText) : "–"}</div>
+                  {score !== undefined && (
+                    <div className="mt-0.5 font-mono text-[10px] tabular-nums text-neutral-500">
+                      유사도 {score.toFixed(3)}
+                    </div>
+                  )}
+                </div>
+              );
+            };
+            return (
+              <li key={level} className="grid grid-cols-[44px_minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-x-2">
+                <span className="pt-1.5 font-mono text-[10px] uppercase text-neutral-500">{level}</span>
+                {same ? (
+                  <div className="col-span-2 flex min-w-0 items-start gap-2 rounded-md bg-neutral-100 px-2 py-1.5 dark:bg-neutral-900" title={bfsNode?.ruleText}>
+                    <div className="min-w-0 flex-1">
+                      <div className="line-clamp-2 text-xs leading-snug">{bfsNode ? shortLabel(bfsNode.ruleText) : "–"}</div>
+                      {bfsNode && computed.scoreOf.get(bfsNode.id) !== undefined && (
+                        <div className="mt-0.5 font-mono text-[10px] tabular-nums text-neutral-500">
+                          유사도 {computed.scoreOf.get(bfsNode.id)!.toFixed(3)}
+                        </div>
+                      )}
+                    </div>
+                    <span className="shrink-0 text-[10px] text-status-good">일치</span>
+                  </div>
+                ) : (
+                  <>
+                    {cell(bfsNode, "bg-status-critical/10 ring-1 ring-inset ring-status-critical/40")}
+                    {cell(goldNode, "bg-accent/10 ring-1 ring-inset ring-accent/40")}
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+        <p className="mt-2 text-[11px] text-neutral-500">규칙 이름에 마우스를 올리면 전체 문장이 보입니다.</p>
+      </section>
+
+      <div className="border-t border-neutral-200 pt-3 dark:border-neutral-800">
+        <div className="flex items-baseline justify-between text-[11px] text-neutral-500">
+          <span>방문 노드</span>
+          <span className="font-mono tabular-nums">
+            {computed.bfs.nodesVisited}/{computed.bfs.totalNodes} · 효율 {(visitRate * 100).toFixed(0)}%
+          </span>
+        </div>
+        <div className="mt-1 h-1 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
+          <div className="h-full bg-neutral-500" style={{ width: `${visitRate * 100}%` }} />
+        </div>
       </div>
     </div>
   );
