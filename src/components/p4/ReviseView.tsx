@@ -19,11 +19,13 @@ export function ReviseView() {
   const split = filters.split === "dev" ? "dev" : "test";
 
   return (
-    <div className="grid h-full min-h-0 grid-cols-[1.4fr_1fr] gap-4 p-4">
-      <div className="min-h-0 overflow-y-auto">
+    // Stacks below lg so the chart never forces horizontal scroll; side by side
+    // (each column scrolling on its own) on presentation-width screens.
+    <div className="grid h-full min-h-0 gap-4 overflow-y-auto p-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:overflow-hidden">
+      <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto">
         <ThresholdExplorer source={source} split={split} />
       </div>
-      <div className="min-h-0 overflow-y-auto">
+      <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto">
         <RuleRevisionEditor />
       </div>
     </div>
