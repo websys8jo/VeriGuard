@@ -1,0 +1,38 @@
+{
+  "all": {
+    "n": 1611,
+    "auc_by_condition": {
+      "default": 0.7157375234700893,
+      "rule_excluded": 0.5697990436227643,
+      "rule_sentence_only": 0.7136726180749748,
+      "rule_sentence_examples": 0.7208762783298237
+    },
+    "drop_default_to_excluded": 0.145938479847325,
+    "recovery_sentence_only": 0.1438735744522105,
+    "recovery_sentence_examples": 0.15107723470705936
+  },
+  "jigsaw_minor_677797f76c2c": {
+    "n": 811,
+    "auc_by_condition": {
+      "default": 0.7045522110739502,
+      "rule_excluded": 0.6223646723646724,
+      "rule_sentence_only": 0.6581877864486559,
+      "rule_sentence_examples": 0.7049238201412115
+    },
+    "drop_default_to_excluded": 0.08218753870927775,
+    "recovery_sentence_only": 0.03582311408398353,
+    "recovery_sentence_examples": 0.08255914777653905
+  },
+  "jigsaw_minor_560931914f54": {
+    "n": 800,
+    "auc_by_condition": {
+      "default": 0.7489559507594253,
+      "rule_excluded": 0.5061100974017629,
+      "rule_sentence_only": 0.7789828069183522,
+      "rule_sentence_examples": 0.7625575030197117
+    },
+    "drop_default_to_excluded": 0.2428458533576624,
+    "recovery_sentence_only": 0.27287270951658926,
+    "recovery_sentence_examples": 0.25644740561794876
+  }
+}

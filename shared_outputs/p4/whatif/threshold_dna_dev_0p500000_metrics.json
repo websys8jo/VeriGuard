@@ -1,0 +1,27 @@
+{
+  "source": "dna",
+  "split": "dev",
+  "baseline_threshold": 0.5273165106773376,
+  "whatif_threshold": 0.5,
+  "baseline": {
+    "n": 4464,
+    "positive_n": 154,
+    "roc_auc": 0.7766489890619821,
+    "pr_auc_average_precision": 0.29744234545711473,
+    "f1_violation": 0.36947791164658633,
+    "cohen_kappa": 0.3524313576204221
+  },
+  "whatif": {
+    "n": 4464,
+    "positive_n": 154,
+    "roc_auc": 0.7766489890619821,
+    "pr_auc_average_precision": 0.29744234545711473,
+    "f1_violation": 0.35294117647058826,
+    "cohen_kappa": 0.3329756236713236
+  },
+  "flip_counts": {
+    "corrected": 2,
+    "new_error": 21
+  },
+  "note": "Threshold-only change; probabilities and therefore ROC-AUC/PR-AUC are unchanged."
+}

@@ -1,0 +1,15 @@
+{
+  "source": "jigsaw",
+  "split": "dev",
+  "scenario_id": "tau_jigsaw_0p00",
+  "tau": 0.0,
+  "priority": "max_probability",
+  "texts": 1611,
+  "original_topk_scores": 3222,
+  "p2_replay_mismatches": 0,
+  "selected_rule_changed": 4,
+  "predicted_label_changed": 1,
+  "corrected": 0,
+  "new_error": 1,
+  "note": "P4 what-if only; the official P2 default still uses tau=0.02 and maximum violation probability."
+}

@@ -1,0 +1,13 @@
+{
+  "source": "dna",
+  "split": "dev",
+  "p2_texts": 4464,
+  "changed_texts": 2426,
+  "top1_changed_texts": 587,
+  "top5_set_changed_texts": 2223,
+  "eligible_set_changed_texts": 2183,
+  "fallback_changed_texts": 1,
+  "new_eligible_candidate_pairs": 2194,
+  "removed_eligible_candidate_pairs": 2175,
+  "status": "exploratory_search_change_only"
+}

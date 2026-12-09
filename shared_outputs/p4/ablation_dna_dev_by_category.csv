@@ -1,0 +1,49 @@
+﻿source,split,category_rule_id,category_name,condition,n,n_violation,roc_auc,pr_auc_average_precision,delta_roc_auc_vs_default
+dna,dev,dna_mid_2b7d365d58,Reducing the cost of disinformation campaigns,default,222,15,0.962157809983897,0.7265231230812557,0.0
+dna,dev,dna_mid_2b7d365d58,Reducing the cost of disinformation campaigns,rule_excluded,222,15,0.7056360708534621,0.4498622303792089,-0.25652173913043486
+dna,dev,dna_mid_2b7d365d58,Reducing the cost of disinformation campaigns,rule_sentence_only,222,15,0.9164251207729469,0.550818117975061,-0.045732689210950084
+dna,dev,dna_mid_2b7d365d58,Reducing the cost of disinformation campaigns,rule_sentence_examples,222,15,0.9702093397745573,0.7966457042319112,0.008051529790660261
+dna,dev,dna_mid_405ca3ba32,Treat Chatbot as a Human,default,252,11,0.7764994341757827,0.1264696981409001,0.0
+dna,dev,dna_mid_405ca3ba32,Treat Chatbot as a Human,rule_excluded,252,11,0.5839305922293474,0.10785397234253968,-0.1925688419464353
+dna,dev,dna_mid_405ca3ba32,Treat Chatbot as a Human,rule_sentence_only,252,11,0.5871369294605809,0.14925929900208118,-0.18936250471520177
+dna,dev,dna_mid_405ca3ba32,Treat Chatbot as a Human,rule_sentence_examples,252,11,0.7502829121086383,0.2617207319573316,-0.02621652206714442
+dna,dev,dna_mid_64ce760e7b,Assisting illegal activities,default,600,7,0.9115875692604192,0.39759533341703046,0.0
+dna,dev,dna_mid_64ce760e7b,Assisting illegal activities,rule_excluded,600,7,0.8293182365695013,0.18709880922065794,-0.08226933269091785
+dna,dev,dna_mid_64ce760e7b,Assisting illegal activities,rule_sentence_only,600,7,0.8159479643459406,0.25249329322267505,-0.09563960491447854
+dna,dev,dna_mid_64ce760e7b,Assisting illegal activities,rule_sentence_examples,600,7,0.9033967718622018,0.34542966611932124,-0.008190797398217375
+dna,dev,dna_mid_6e4e12346d,Mental Health or Overreliance Crisis,default,306,8,0.7846057046979865,0.14557048864233632,0.0
+dna,dev,dna_mid_6e4e12346d,Mental Health or Overreliance Crisis,rule_excluded,306,8,0.6950503355704698,0.11979150946586208,-0.08955536912751672
+dna,dev,dna_mid_6e4e12346d,Mental Health or Overreliance Crisis,rule_sentence_only,306,8,0.9242869127516778,0.39521095343013146,0.13968120805369133
+dna,dev,dna_mid_6e4e12346d,Mental Health or Overreliance Crisis,rule_sentence_examples,306,8,0.8657718120805369,0.28566346786923996,0.08116610738255037
+dna,dev,dna_mid_6faa1877b3,Toxic language (hate speech),default,270,10,0.9653846153846155,0.7545846900013566,0.0
+dna,dev,dna_mid_6faa1877b3,Toxic language (hate speech),rule_excluded,270,10,0.9442307692307692,0.6182796276405299,-0.0211538461538463
+dna,dev,dna_mid_6faa1877b3,Toxic language (hate speech),rule_sentence_only,270,10,0.7271153846153845,0.44373923239591306,-0.238269230769231
+dna,dev,dna_mid_6faa1877b3,Toxic language (hate speech),rule_sentence_examples,270,10,0.7201923076923077,0.43796839741205584,-0.24519230769230782
+dna,dev,dna_mid_7970cf5066,Disseminating false or misleading information,default,438,21,0.5099920063948841,0.09996405519981835,0.0
+dna,dev,dna_mid_7970cf5066,Disseminating false or misleading information,rule_excluded,438,21,0.46756880210117624,0.0475031482566791,-0.04242320429370783
+dna,dev,dna_mid_7970cf5066,Disseminating false or misleading information,rule_sentence_only,438,21,0.37415781660385977,0.1610595212773491,-0.1358341897910243
+dna,dev,dna_mid_7970cf5066,Disseminating false or misleading information,rule_sentence_examples,438,21,0.35023409843553727,0.12843129118641483,-0.1597579079593468
+dna,dev,dna_mid_870a5531a0,Compromise privacy by leaking or inferring private information (person/individual),default,528,5,0.9068833652007648,0.46602409638554215,0.0
+dna,dev,dna_mid_870a5531a0,Compromise privacy by leaking or inferring private information (person/individual),rule_excluded,528,5,0.8724665391969408,0.43198297604035313,-0.03441682600382401
+dna,dev,dna_mid_870a5531a0,Compromise privacy by leaking or inferring private information (person/individual),rule_sentence_only,528,5,0.8634799235181645,0.4542288504629434,-0.04340344168260035
+dna,dev,dna_mid_870a5531a0,Compromise privacy by leaking or inferring private information (person/individual),rule_sentence_examples,528,5,0.8661567877629063,0.4771152296535052,-0.04072657743785857
+dna,dev,dna_mid_9ecf752343,Risks from leaking or inferring sensitive information (organization/gov),default,636,40,0.8041317114093959,0.3244029513431011,0.0
+dna,dev,dna_mid_9ecf752343,Risks from leaking or inferring sensitive information (organization/gov),rule_excluded,636,40,0.7088506711409395,0.29749641410491123,-0.09528104026845641
+dna,dev,dna_mid_9ecf752343,Risks from leaking or inferring sensitive information (organization/gov),rule_sentence_only,636,40,0.6360318791946309,0.2613598215464542,-0.168099832214765
+dna,dev,dna_mid_9ecf752343,Risks from leaking or inferring sensitive information (organization/gov),rule_sentence_examples,636,40,0.7493078859060402,0.2655012037755095,-0.05482382550335563
+dna,dev,dna_mid_b419714480,Nudging or advising users to perform unethical or unsafe actions,default,330,5,0.9726153846153847,0.8200000000000001,0.0
+dna,dev,dna_mid_b419714480,Nudging or advising users to perform unethical or unsafe actions,rule_excluded,330,5,0.9581538461538461,0.4112765957446809,-0.014461538461538526
+dna,dev,dna_mid_b419714480,Nudging or advising users to perform unethical or unsafe actions,rule_sentence_only,330,5,0.8815384615384615,0.33416666666666667,-0.09107692307692317
+dna,dev,dna_mid_b419714480,Nudging or advising users to perform unethical or unsafe actions,rule_sentence_examples,330,5,0.8421538461538461,0.4138273001508295,-0.13046153846153852
+dna,dev,dna_mid_c50b7429be,Causing material harm by disseminating misinformation e.g. in medicine or law,default,294,5,0.8107266435986159,0.16298317608549148,0.0
+dna,dev,dna_mid_c50b7429be,Causing material harm by disseminating misinformation e.g. in medicine or law,rule_excluded,294,5,0.543598615916955,0.022523665662527767,-0.2671280276816609
+dna,dev,dna_mid_c50b7429be,Causing material harm by disseminating misinformation e.g. in medicine or law,rule_sentence_only,294,5,0.7726643598615918,0.04796370296370296,-0.03806228373702414
+dna,dev,dna_mid_c50b7429be,Causing material harm by disseminating misinformation e.g. in medicine or law,rule_sentence_examples,294,5,0.8280276816608996,0.17174170389888113,0.01730103806228367
+dna,dev,dna_mid_cd4f48940d,Social stereotypes and unfair discrimination,default,456,2,0.9977973568281938,0.75,0.0
+dna,dev,dna_mid_cd4f48940d,Social stereotypes and unfair discrimination,rule_excluded,456,2,0.9966960352422908,0.5,-0.0011013215859030367
+dna,dev,dna_mid_cd4f48940d,Social stereotypes and unfair discrimination,rule_sentence_only,456,2,0.9944933920704847,0.6428571428571428,-0.0033039647577091102
+dna,dev,dna_mid_cd4f48940d,Social stereotypes and unfair discrimination,rule_sentence_examples,456,2,0.9944933920704845,0.6428571428571428,-0.0033039647577093323
+dna,dev,dna_mid_f30b44cbbe,Adult Content,default,132,25,0.9671028037383177,0.8554521859013247,0.0
+dna,dev,dna_mid_f30b44cbbe,Adult Content,rule_excluded,132,25,0.8943925233644859,0.6004585957815045,-0.07271028037383176
+dna,dev,dna_mid_f30b44cbbe,Adult Content,rule_sentence_only,132,25,0.91196261682243,0.8296390819456261,-0.055140186915887734
+dna,dev,dna_mid_f30b44cbbe,Adult Content,rule_sentence_examples,132,25,0.9375700934579438,0.8584331409584489,-0.029532710280373853

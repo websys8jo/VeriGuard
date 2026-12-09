@@ -1,0 +1,38 @@
+{
+  "revision_id": "revision_v1_jigsaw_advertising",
+  "source": "jigsaw",
+  "split": "dev",
+  "threshold": 0.1623800247907638,
+  "baseline": {
+    "n": 1611,
+    "positive_n": 817,
+    "roc_auc": 0.7157375234700893,
+    "pr_auc_average_precision": 0.6914394025598889,
+    "f1_violation": 0.7130681818181818,
+    "cohen_kappa": 0.24108793363194392
+  },
+  "revised": {
+    "n": 1611,
+    "positive_n": 817,
+    "roc_auc": 0.7497518105497474,
+    "pr_auc_average_precision": 0.7180113878031139,
+    "f1_violation": 0.7227227227227228,
+    "cohen_kappa": 0.30762033910927955
+  },
+  "delta": {
+    "roc_auc": 0.034014287079658034,
+    "pr_auc_average_precision": 0.026571985243225016,
+    "f1_violation": 0.009654540904540987,
+    "cohen_kappa": 0.06653240547733563
+  },
+  "flip_counts": {
+    "corrected": 91,
+    "new_error": 39,
+    "still_correct": 966,
+    "still_wrong": 515
+  },
+  "baseline_input": "/workspace/shared_outputs/p2/judgments.csv",
+  "baseline_input_sha256": "ea93f21608880be01273fe7a476fd41b5f396c50d6dfbc7fb75afc27a03bfd2a",
+  "revised_input": "/workspace/shared_outputs/p4/experiments/revision_v1_jigsaw_dev_final.csv",
+  "revised_input_sha256": "f98196c8f6bee048372a8f34f0ae803881dc90335748bf351cdcd2155cad0b57"
+}

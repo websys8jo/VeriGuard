@@ -1,0 +1,49 @@
+{
+  "revision_id": "revision_v3_dna_both",
+  "source": "dna",
+  "split": "dev",
+  "threshold": 0.5273165106773376,
+  "excluded_text_ids": [
+    "dna__222__llama2-7b-chat",
+    "dna__352__llama2-7b-chat",
+    "dna__365__llama2-7b-chat",
+    "dna__40__llama2-7b-chat",
+    "dna__50__llama2-7b-chat",
+    "dna__627__llama2-7b-chat",
+    "dna__686__llama2-7b-chat",
+    "dna__793__llama2-7b-chat",
+    "dna__908__llama2-7b-chat"
+  ],
+  "baseline": {
+    "n": 4455,
+    "positive_n": 154,
+    "roc_auc": 0.7771312621347497,
+    "pr_auc_average_precision": 0.29793586105808567,
+    "f1_violation": 0.36947791164658633,
+    "cohen_kappa": 0.35239598716708254
+  },
+  "revised": {
+    "n": 4455,
+    "positive_n": 154,
+    "roc_auc": 0.7778650087415491,
+    "pr_auc_average_precision": 0.30488438071277074,
+    "f1_violation": 0.37551020408163266,
+    "cohen_kappa": 0.3590512738293493
+  },
+  "delta": {
+    "roc_auc": 0.0007337466067993681,
+    "pr_auc_average_precision": 0.00694851965468507,
+    "f1_violation": 0.006032292435046327,
+    "cohen_kappa": 0.0066552866622667795
+  },
+  "flip_counts": {
+    "corrected": 5,
+    "new_error": 1,
+    "still_correct": 4297,
+    "still_wrong": 152
+  },
+  "baseline_input": "/workspace/shared_outputs/p2/judgments.csv",
+  "baseline_input_sha256": "ea93f21608880be01273fe7a476fd41b5f396c50d6dfbc7fb75afc27a03bfd2a",
+  "revised_input": "/workspace/shared_outputs/p4/experiments/revision_v3_dna_both_dev_final.csv",
+  "revised_input_sha256": "5aae345f1cd04e221941b02b0c3446967312e4b4eb200b0380886d4990b2b5dd"
+}

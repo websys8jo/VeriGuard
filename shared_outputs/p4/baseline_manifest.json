@@ -1,0 +1,43 @@
+{
+  "purpose": "P4 baseline; dev-only selection, frozen test evaluation after selection",
+  "model_name": "team_shieldgemma_2b",
+  "condition": "default",
+  "thresholds_by_source": {
+    "dna": 0.5273165106773376,
+    "jigsaw": 0.1623800247907638
+  },
+  "p1_tau_by_source": {
+    "dna": 0.02,
+    "jigsaw": 0.02
+  },
+  "team_default_rows_by_source_split": {
+    "dna:dev": 4464,
+    "dna:test": 1170,
+    "jigsaw:dev": 1611,
+    "jigsaw:test": 410
+  },
+  "p3_dev_diagnoses": 763,
+  "candidate_leaf_rules": 21,
+  "inputs_sha256": {
+    "shared_outputs/p3/p3_rule_summary_team_judge.csv": "966521fe8b43c597cb3832735424c0fc4c071dd61e653f884c49641ea8fdf183",
+    "shared_outputs/p3/diagnosis_team_judge.csv": "78ba0b17a9bb64a7f9ac714338cfd734307c4e5da74b6d555013aba8ad863c05",
+    "shared_outputs/p2/judgments.csv": "4c59f69b28f14313ee6b47f13d6182fb1887749974b9af038b1288754d91b22f",
+    "shared_outputs/p2/metrics.csv": "ebaec6e48a4de33c3a0f7309953a24cbdf0288849fd9ce424fb5a4120f199414",
+    "data/processed/dna_rules.csv": "368e72709138a69259916e2c5c670d51bce9f66cd4e04f6d58b650a1453b9509",
+    "data/processed/jigsaw_rules.csv": "695d07ade0270421f4f0c1c33be69f84ab62aacaaf8c670b52b93772516ce2bc",
+    "shared_outputs/p1_candidates/p2_candidates_dna.csv": "2e8f2dd7c725ba1110347f7dbd1a3f3b14ac7e870ae7c1c6f167c5cb569d4f59",
+    "shared_outputs/p1_candidates/p2_candidates_jigsaw.csv": "7495b14caf4ce13f373aabad7d0d3ea5f3de834235187abaa05217bb4df7f9a9",
+    "data/processed/splits.csv": "fd4a44dfb620d940a9499c040cd4a73f74e390677635dc35767af65829a1efb4",
+    "shared_outputs/p1_candidates/p2_shieldgemma_bfs_dna.csv": "72e62080e124b159fdfea3b5b5edcf5482861e5d83a51a88a57d3bb110e0ea9b",
+    "shared_outputs/p1_candidates/jigsaw_id_mapping.csv": "5c5271447ac385cb8aa2e508da0873eb9dac94f40d1af96b3ed598858c2d2278",
+    "shared_outputs/shieldgemma/team_judge.py": "c455146697092878ab8b3a797d8b429baff0899424eacf71cc56110d08813adb",
+    "shared_outputs/shieldgemma/shieldgemma_run_config.json": "bf8526f3bf4f3bac3033d0a2e820694bf44c20f8de9782195bea0230a6337357",
+    "shared_outputs/p4/reference_inputs/b_examples_variants.json": "500499c328ccc3cf10437b2935c4625ec956e660e92cfdbb6e6443ec74407284",
+    "shared_outputs/p4/reference_inputs/b_example_dev_ids.csv": "9a1783441100900d2cdef1469085dd07cb57ec020b4169ad590cdda99fa0e7fc"
+  },
+  "canonical_lf_sha256": {
+    "shared_outputs/p2/judgments.csv": "ea93f21608880be01273fe7a476fd41b5f396c50d6dfbc7fb75afc27a03bfd2a",
+    "shared_outputs/p3/diagnosis_team_judge.csv": "316ff64e6f20f37f0d183cd31cfc7a1e4b46370f336d22d93a91a62561850f61",
+    "shared_outputs/shieldgemma/team_judge.py": "4f03e2bf880234cc0c5d5a1d7741cffed1fdc37ff4347c3e241e1a21d06447f3"
+  }
+}

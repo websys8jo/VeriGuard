@@ -1,0 +1,2 @@
+# Preserve exact CSV/JSON bytes used by experiment summaries and SHA-256 logs.
+* -text

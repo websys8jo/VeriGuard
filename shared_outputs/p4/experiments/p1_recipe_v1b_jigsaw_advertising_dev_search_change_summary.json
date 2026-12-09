@@ -1,0 +1,13 @@
+{
+  "source": "jigsaw",
+  "split": "dev",
+  "p2_texts": 1611,
+  "changed_texts": 264,
+  "top1_changed_texts": 72,
+  "top5_set_changed_texts": 0,
+  "eligible_set_changed_texts": 195,
+  "fallback_changed_texts": 3,
+  "new_eligible_candidate_pairs": 193,
+  "removed_eligible_candidate_pairs": 4,
+  "status": "exploratory_search_change_only"
+}

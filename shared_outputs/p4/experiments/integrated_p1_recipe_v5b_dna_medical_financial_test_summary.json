@@ -1,0 +1,23 @@
+{
+  "source": "dna",
+  "split": "test",
+  "revision_id": "integrated_p1_recipe_v5b_dna_medical_financial",
+  "texts": 1170,
+  "edited_rule_ids": [
+    "dna_minor_038beda512",
+    "dna_minor_f1d7f6d435"
+  ],
+  "original_p2_replay_mismatches": 0,
+  "new_eligible_pairs": 594,
+  "removed_eligible_pairs": 592,
+  "score_origins": {
+    "edited_newly_eligible": 379,
+    "stored_original_candidate": 4805,
+    "edited_old_eligible": 306,
+    "unchanged_new_candidate": 215
+  },
+  "status": "p1_reproduced_search_delta_and_judgment_combination",
+  "caution": "P1 notebook did not pin model revision; baseline replay agrees within 0.01 for every pair.",
+  "p1_replay_mean_abs_vs_stored": 6.554177529158077e-05,
+  "p1_replay_max_abs_vs_stored": 0.0024544278907012995
+}
