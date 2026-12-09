@@ -46,7 +46,7 @@ export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
       <select
-        className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
+        className="rounded border border-neutral-300 bg-white px-2 py-1 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:disabled:bg-transparent dark:disabled:text-neutral-500"
         value={(isP1 || isP4) && filters.source === "all" ? "dna" : filters.source}
         onChange={(e) => setFilters({ source: e.target.value as typeof filters.source })}
       >
@@ -58,7 +58,7 @@ export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
       </select>
 
       <select
-        className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
+        className="rounded border border-neutral-300 bg-white px-2 py-1 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:disabled:bg-transparent dark:disabled:text-neutral-500"
         value={isP3 ? "dev" : filters.split === "all" ? isP1 ? "dev" : isP4 ? "test" : "all" : filters.split}
         disabled={isP3}
         title={isP3 ? "P3 진단은 dev 데이터만 제공합니다." : undefined}
@@ -72,7 +72,7 @@ export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
       </select>
 
       <select
-        className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
+        className="rounded border border-neutral-300 bg-white px-2 py-1 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:disabled:bg-transparent dark:disabled:text-neutral-500"
         disabled={modelDisabled}
         title={modelDisabled ? "이 화면의 모델 범위는 각 분석에 표시됩니다. 상단 모델 필터는 적용되지 않습니다." : undefined}
         value={isP3 || isP4 ? "team_judge" : modelDisabled ? "all" : filters.model}
@@ -86,7 +86,7 @@ export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
       </select>
 
       <select
-        className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
+        className="rounded border border-neutral-300 bg-white px-2 py-1 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:disabled:bg-transparent dark:disabled:text-neutral-500"
         disabled={correctnessDisabled}
         title={correctnessDisabled ? "이 화면에는 판정 정오 필터가 적용되지 않습니다." : undefined}
         value={isP3 ? "wrong" : correctnessDisabled ? "all" : filters.correctness}
@@ -102,7 +102,7 @@ export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
       </select>
 
       <select
-        className="max-w-[220px] rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
+        className="max-w-[220px] rounded border border-neutral-300 bg-white px-2 py-1 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:disabled:bg-transparent dark:disabled:text-neutral-500"
         disabled={isP4}
         title={isP4 ? "수정할 규칙은 오른쪽 편집기에서 선택합니다." : mode === "p2" ? "규칙 선택은 아래 사례 목록과 산점도에 적용됩니다." : undefined}
         value={isP4 ? "" : filters.ruleId ?? ""}

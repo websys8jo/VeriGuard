@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { ThresholdExplorer } from "./ThresholdExplorer";
 import { RuleRevisionEditor } from "./RuleRevisionEditor";
 
 export function ReviseView() {
   const { filters } = useAppStore();
+  // Admin key lives here, in memory only, so switching source/split keeps it.
+  const [operatorToken, setOperatorToken] = useState("");
 
   if (filters.source === "prosocial") {
     return (
@@ -26,7 +29,13 @@ export function ReviseView() {
         <ThresholdExplorer key={`${source}-${split}`} source={source} split={split} />
       </div>
       <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto">
-        <RuleRevisionEditor key={`${source}-${split}`} source={source} split={split} />
+        <RuleRevisionEditor
+          key={`${source}-${split}`}
+          source={source}
+          split={split}
+          operatorToken={operatorToken}
+          onOperatorTokenChange={setOperatorToken}
+        />
       </div>
     </div>
   );

@@ -47,14 +47,24 @@ const PRESET_METRICS = {
   jigsaw: { n: 410, aucBefore: 0.72185, aucAfter: 0.7513, f1Before: 0.72693, f1After: 0.72692 },
 };
 
-export function RuleRevisionEditor({ source, split }: { source: "dna" | "jigsaw"; split: "dev" | "test" }) {
+export function RuleRevisionEditor({
+  source,
+  split,
+  operatorToken,
+  onOperatorTokenChange,
+}: {
+  source: "dna" | "jigsaw";
+  split: "dev" | "test";
+  /** Held by the parent (memory only) so a source/split remount doesn't wipe it. */
+  operatorToken: string;
+  onOperatorTokenChange: (token: string) => void;
+}) {
   const { data: rules } = useRules();
   const [ruleId, setRuleId] = useState<string>("");
   const [afterText, setAfterText] = useState("");
   const [author, setAuthor] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [operatorToken, setOperatorToken] = useState("");
   const [historyVersion, setHistoryVersion] = useState(0);
   const [saved, setSaved] = useState(false);
 
@@ -157,20 +167,24 @@ export function RuleRevisionEditor({ source, split }: { source: "dna" | "jigsaw"
         className="w-full rounded border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-800"
       >
         <option value="">규칙 선택…</option>
-        <optgroup label="Do-Not-Answer">
-          {dnaRules.map((r) => (
-            <option key={r.id} value={r.id}>
-              [{r.level}] {r.ruleText.slice(0, 60)}
-            </option>
-          ))}
-        </optgroup>
-        <optgroup label="Jigsaw ACRC">
-          {jigsawRules.map((r) => (
-            <option key={r.id} value={r.id}>
-              [{r.level}] {r.ruleText.slice(0, 60)}
-            </option>
-          ))}
-        </optgroup>
+        {dnaRules.length > 0 && (
+          <optgroup label="Do-Not-Answer">
+            {dnaRules.map((r) => (
+              <option key={r.id} value={r.id}>
+                [{r.level}] {r.ruleText.slice(0, 60)}
+              </option>
+            ))}
+          </optgroup>
+        )}
+        {jigsawRules.length > 0 && (
+          <optgroup label="Jigsaw ACRC">
+            {jigsawRules.map((r) => (
+              <option key={r.id} value={r.id}>
+                [{r.level}] {r.ruleText.slice(0, 60)}
+              </option>
+            ))}
+          </optgroup>
+        )}
       </select>
 
       {rule && (
@@ -200,10 +214,10 @@ export function RuleRevisionEditor({ source, split }: { source: "dna" | "jigsaw"
             className="w-full rounded border border-neutral-300 px-2 py-1 text-xs dark:border-neutral-700 dark:bg-neutral-900"
           />
 
-          <div className="flex items-center gap-2">
-            <label className="text-xs text-neutral-500">
+          <div className="flex items-end gap-2">
+            <label className="flex flex-1 flex-col gap-1 text-xs text-neutral-500">
               관리자 키 (저장·재판정)
-              <input type="password" autoComplete="off" value={operatorToken} onChange={(e) => setOperatorToken(e.target.value)} className="mt-1 block w-full rounded border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-700" />
+              <input type="password" autoComplete="off" value={operatorToken} onChange={(e) => onOperatorTokenChange(e.target.value)} className="w-full rounded border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-700" />
             </label>
             <button
               onClick={handleSave}

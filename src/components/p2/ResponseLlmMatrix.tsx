@@ -33,7 +33,7 @@ export function ResponseLlmMatrix({ matrix }: { matrix: ResponseLlmMatrixRespons
         <HeatmapLegend lowLabel="오판율 높음" highLabel="오판율 낮음" caption="칸 숫자 = 오판율 · 색 = 정확도" />
       </div>
       <div className="overflow-x-auto p-3">
-        <Heatmap rows={rows} cols={cols} cornerLabel="응답 LLM \ 규칙" cell={cell} rowHeaderWidth={110} minColWidth={100} />
+        <Heatmap rows={rows} cols={cols} cornerLabel="응답 LLM \ 규칙" cell={cell} rowHeaderWidth={110} minColWidth={100} cellHeight={64} />
       </div>
     </motion.div>
   );

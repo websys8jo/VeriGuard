@@ -54,7 +54,8 @@ export function JudgmentMatrix({ matrix, selected, onSelectCell }: Props) {
           selected={selected ? { row: selected.model, col: selected.ruleId } : null}
           onSelectCell={onSelectCell}
           rowHeaderWidth={140}
-          minColWidth={100}
+          minColWidth={88}
+          cellHeight={64}
         />
       </div>
     </motion.div>

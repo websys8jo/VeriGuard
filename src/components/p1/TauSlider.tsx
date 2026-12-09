@@ -17,10 +17,13 @@ function pct(v: number | undefined) {
   return v === undefined ? "–" : `${(v * 100).toFixed(1)}%`;
 }
 
-function Stat({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Stat({ label, value, strong, hint }: { label: string; value: string; strong?: boolean; hint?: string }) {
   return (
-    <div className="min-w-[64px]">
-      <div className="text-[11px] text-neutral-500">{label}</div>
+    <div className="min-w-[64px]" title={hint}>
+      <div className="text-[11px] text-neutral-500">
+        {label}
+        {hint && <span className="ml-0.5 cursor-help text-neutral-400" aria-hidden>ⓘ</span>}
+      </div>
       <div
         className={`font-mono tabular-nums ${
           strong ? "text-[17px] font-semibold" : "text-[15px] text-neutral-700 dark:text-neutral-300"
@@ -94,7 +97,7 @@ export function TauSlider({ tau, onChange, tauGrid, source, split }: Props) {
         <div className="flex items-center gap-5">
           <Stat label="top-1 정확도" value={pct(row?.topk1_acc)} strong />
           <Stat label="top-3 정확도" value={pct(row?.topk3_acc)} />
-          <Stat label="노드 방문 비율 · 낮을수록 적게 탐색" value={pct(row?.efficiency)} />
+          <Stat label="방문 비율" hint="전체 규칙 노드 중 BFS가 방문한 비율 · 낮을수록 적게 탐색" value={pct(row?.efficiency)} />
         </div>
         <span className="font-mono text-[10px] text-neutral-400">
           {row ? `n=${row.n.toLocaleString()} · ${split}` : " "}

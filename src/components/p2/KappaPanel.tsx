@@ -6,6 +6,13 @@ import { kappaLabel } from "@/lib/p2/statusTier";
 import type { KappaResponse } from "@/lib/p2/useP2Data";
 import { Heatmap, HeatmapLegend, type HeatCell } from "./Heatmap";
 
+const KAPPA_COL_LABELS: Record<string, string> = {
+  llama_guard_3_1b: "Llama",
+  qwen3guard_gen_0_6b: "Qwen3",
+  shieldgemma_2b: "Gemma",
+  team_judge: "팀",
+};
+
 export function KappaPanel({ kappa }: { kappa: KappaResponse }) {
   const byPair = new Map<string, number>();
   for (const p of kappa.pairs) {
@@ -16,6 +23,8 @@ export function KappaPanel({ kappa }: { kappa: KappaResponse }) {
   const anyData = byPair.size > 0;
 
   const nodes = BASELINE_MODELS.map((m) => ({ id: m, label: MODEL_SHORT_LABELS[m] }));
+  // Column headers sit over ~48px cells: use compact names (rows keep the full ones).
+  const colNodes = BASELINE_MODELS.map((m) => ({ id: m, label: KAPPA_COL_LABELS[m] ?? MODEL_SHORT_LABELS[m] }));
   const order = BASELINE_MODELS;
 
   function cell(a: string, b: string): HeatCell | undefined {
@@ -51,7 +60,7 @@ export function KappaPanel({ kappa }: { kappa: KappaResponse }) {
         <>
           <Heatmap
             rows={nodes}
-            cols={nodes}
+            cols={colNodes}
             cell={cell}
             skip={(a, b) => order.indexOf(a as (typeof order)[number]) >= order.indexOf(b as (typeof order)[number])}
             rowHeaderWidth={64}

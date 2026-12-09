@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { TextListItem } from "@/lib/rules/useP1Data";
 import { useTexts } from "@/lib/rules/useP1Data";
 
@@ -30,11 +30,36 @@ function LabelTag({ label }: { label: string | null }) {
   );
 }
 
+const PAGE_SIZE = 200;
+const SEARCH_DEBOUNCE_MS = 250;
+
+function useDebounced<T>(value: T, ms: number): T {
+  const [debounced, setDebounced] = useState(value);
+  useEffect(() => {
+    const t = setTimeout(() => setDebounced(value), ms);
+    return () => clearTimeout(t);
+  }, [value, ms]);
+  return debounced;
+}
+
 export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: Props) {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(0);
-  const pageSize = 200;
-  const { data, loading, error } = useTexts({ source, split, goldRuleId, q: q || undefined, limit: pageSize, offset: page * pageSize });
+  // Search once typing pauses instead of on every keystroke (which also blanked the list).
+  const query = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
+  const typing = q.trim() !== query;
+  // Ask for one extra row: if it comes back there is a next page, so "다음" never
+  // lands on an empty page when the total is an exact multiple of PAGE_SIZE.
+  const { data: fetched, loading, error } = useTexts({
+    source,
+    split,
+    goldRuleId,
+    q: query || undefined,
+    limit: PAGE_SIZE + 1,
+    offset: page * PAGE_SIZE,
+  });
+  const hasNext = (fetched?.length ?? 0) > PAGE_SIZE;
+  const data = fetched ? fetched.slice(0, PAGE_SIZE) : null;
 
   return (
     <div className="flex h-full flex-col">
@@ -42,7 +67,7 @@ export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: 
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="text-[15px] font-semibold tracking-tight">텍스트</h2>
           <span className="font-mono text-[11px] text-neutral-500">
-            {loading ? "…" : data?.length ? `${page * pageSize + 1}–${page * pageSize + data.length}건 표시` : "0건 표시"}
+            {loading || typing ? "…" : data?.length ? `${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + data.length}건 표시` : "0건 표시"}
           </span>
         </div>
         <input
@@ -90,9 +115,9 @@ export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: 
         {data?.length === 0 && <div className="py-6 text-center text-xs text-neutral-500">결과 없음</div>}
       </div>
       <div className="flex items-center justify-between border-t border-neutral-200 px-3 py-2 text-xs dark:border-neutral-800">
-        <button disabled={page === 0 || loading} onClick={() => setPage((p) => p - 1)} className="rounded px-2 py-1 disabled:opacity-40">이전</button>
-        <span className="text-neutral-500">{page + 1}페이지 · 최대 {pageSize}건씩</span>
-        <button disabled={loading || !!error || (data?.length ?? 0) < pageSize} onClick={() => setPage((p) => p + 1)} className="rounded px-2 py-1 disabled:opacity-40">다음</button>
+        <button disabled={page === 0 || loading || typing} onClick={() => setPage((p) => p - 1)} className="rounded px-2 py-1 disabled:opacity-40">이전</button>
+        <span className="text-neutral-500">{page + 1}페이지 · 최대 {PAGE_SIZE}건씩</span>
+        <button disabled={loading || typing || !!error || !hasNext} onClick={() => setPage((p) => p + 1)} className="rounded px-2 py-1 disabled:opacity-40">다음</button>
       </div>
     </div>
   );
