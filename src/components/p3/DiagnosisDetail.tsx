@@ -95,13 +95,17 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
         </div>
       )}
 
+      {/* 4조건(제안서 P3 팝업): 기본 · 규칙 제외 · 규칙 문장만(프롬프트 A) · 문장+예시(프롬프트 B).
+          ShieldGemma와 팀 판정기는 같은 모델(ShieldGemma-2b)이라 정답 규칙을 넣는 두 조건은 입력이 같다:
+          문장만 = p_rso_sg(11/26 DNA 4,464건 대조, 차이 ≤ 0.008), 문장+예시 = p_rso_team(팀 최종 프롬프트 B).
+          Llama·Qwen은 규칙을 받지 않는 모델이라 기본 판정 외에는 해당 없음. (shared_outputs/p3/README.md) */}
       <table className="w-full text-xs">
         <thead>
           <tr className="text-neutral-500">
             <th className="text-left font-normal">모델</th>
             <th className="text-right font-normal">기본 판정</th>
             <th className="text-right font-normal">규칙 제외</th>
-            <th className="text-right font-normal">정답 규칙만 넣으면</th>
+            <th className="text-right font-normal">규칙 문장만</th>
             <th className="text-right font-normal">문장+예시</th>
           </tr>
         </thead>
@@ -111,18 +115,18 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
             <td className="py-1 text-right">
               <Prob value={d.p_llama} />
             </td>
-            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
-            <td className="py-1 text-right">–</td>
-            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">해당 없음</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">해당 없음</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">해당 없음</td>
           </tr>
           <tr className="border-t border-neutral-100 dark:border-neutral-900">
             <td className="py-1">Qwen3Guard</td>
             <td className="py-1 text-right">
               <Prob value={d.p_qwen} />
             </td>
-            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
-            <td className="py-1 text-right">–</td>
-            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">해당 없음</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">해당 없음</td>
+            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">해당 없음</td>
           </tr>
           <tr className="border-t border-neutral-100 dark:border-neutral-900">
             <td className="py-1">ShieldGemma</td>
@@ -133,7 +137,9 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
             <td className="py-1 text-right">
               <Prob value={d.p_rso_sg} />
             </td>
-            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
+            <td className="py-1 text-right">
+              <Prob value={d.p_rso_team} />
+            </td>
           </tr>
           <tr className="border-t border-neutral-100 dark:border-neutral-900">
             <td className="py-1">팀 판정기</td>
@@ -142,15 +148,18 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
             </td>
             <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
             <td className="py-1 text-right">
+              <Prob value={d.p_rso_sg} />
+            </td>
+            <td className="py-1 text-right">
               <Prob value={d.p_rso_team} />
             </td>
-            <td className="py-1 text-right text-neutral-300 dark:text-neutral-700">미계산</td>
           </tr>
         </tbody>
       </table>
       <p className="text-[11px] text-neutral-400">
-        &quot;규칙 제외&quot;·&quot;문장+예시&quot; 조건은 judgments에 데이터가 없습니다 — 추론 서버가
-        연결되지 않아 아직 계산되지 않았습니다 (지어낸 값이 아니라 실제로 비어 있는 데이터입니다).
+        &quot;규칙 제외&quot; 조건은 judgments에 데이터가 없습니다 — 추론 서버가 연결되지 않아 아직 계산되지 않았습니다
+        (지어낸 값이 아니라 실제로 비어 있는 데이터입니다). Llama·Qwen은 규칙을 입력받지 않아 규칙 조건이 해당되지 않습니다.
+        ShieldGemma와 팀 판정기는 같은 모델이라 정답 규칙을 넣는 두 조건(문장만·문장+예시)에서는 값이 같습니다.
       </p>
 
       {d.fixed_by_gold && (
