@@ -4,13 +4,8 @@ import { DbStatus } from "@/components/DbStatus";
 import { DashboardInsights } from "@/components/DashboardInsights";
 import { ModelPerformance } from "@/components/ModelPerformance";
 import { LiveDemo } from "@/components/LiveDemo";
-
-const views = [
-  { href: "/rules", no: "01", title: "규칙 찾기 점검", desc: "모델이 찾은 규칙 경로를 정답 경로와 나란히 놓고 봅니다." },
-  { href: "/compare", no: "02", title: "판정 비교", desc: "모델별 판정과 사람 라벨이 어디서 갈리는지 확인합니다." },
-  { href: "/diagnose", no: "03", title: "잘못된 판정 진단", desc: "오판의 원인을 네 갈래로 좁히고 텍스트 단위로 봅니다." },
-  { href: "/revise", no: "04", title: "수정 효과 확인", desc: "규칙과 임계값을 고치면 판정이 어떻게 뒤집히는지 봅니다." },
-];
+import { PipelineFlow } from "@/components/PipelineFlow";
+import { P4Results } from "@/components/P4Results";
 
 export default function Home() {
   return (
@@ -53,24 +48,17 @@ export default function Home() {
         <ModelPerformance />
       </Suspense>
 
-      <section className="block" aria-labelledby="views-title">
-        <div className="block-head">
-          <h2 id="views-title">분석</h2>
-          <span className="meta mono">04</span>
-        </div>
-        <ol className="index">
-          {views.map((v) => (
-            <li key={v.href}>
-              <Link href={v.href} className="index-row">
-                <span className="no mono">{v.no}</span>
-                <span className="title">{v.title}</span>
-                <span className="desc">{v.desc}</span>
-                <span className="arrow" aria-hidden="true">→</span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <P4Results />
+
+      <Suspense
+        fallback={
+          <section className="block">
+            <p className="notice" role="status">분석 단계를 불러오는 중…</p>
+          </section>
+        }
+      >
+        <PipelineFlow />
+      </Suspense>
 
       <Suspense
         fallback={
