@@ -53,7 +53,7 @@ function isCorrect(predicted: boolean, human: "violation" | "normal") {
 }
 
 function MetricTable({ before, after, pending }: { before: ConfusionMetrics | null; after: ConfusionMetrics | null; pending: boolean }) {
-  const cell = "px-4 py-3 text-right";
+  const cell = "px-2 py-3 text-right sm:px-4";
   return (
     <table className="w-full table-fixed text-sm">
       <colgroup>
@@ -64,26 +64,26 @@ function MetricTable({ before, after, pending }: { before: ConfusionMetrics | nu
       </colgroup>
       <thead>
         <tr className="border-b border-neutral-200 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
-          <th className="px-4 py-2.5 text-left font-normal">지표</th>
-          <th className="px-4 py-2.5 text-right font-normal">
+          <th className="whitespace-nowrap px-2 py-2.5 text-left font-normal sm:px-4">지표</th>
+          <th className="whitespace-nowrap px-2 py-2.5 text-right font-normal sm:px-4">
             <span className="inline-flex items-center gap-1.5">
               <AppliedGlyph />
               적용값
             </span>
           </th>
-          <th className="px-4 py-2.5 text-right font-normal">
+          <th className="whitespace-nowrap px-2 py-2.5 text-right font-normal sm:px-4">
             <span className="inline-flex items-center gap-1.5">
               <AdjustedGlyph />
               조정값
             </span>
           </th>
-          <th className="px-4 py-2.5 text-right font-normal">변화량</th>
+          <th className="whitespace-nowrap px-2 py-2.5 text-right font-normal sm:px-4">변화량</th>
         </tr>
       </thead>
       <tbody className={pending ? "opacity-45 transition-opacity" : "transition-opacity"}>
         {SERIES.map((s) => (
           <tr key={s.key} className="border-b border-neutral-100 last:border-0 dark:border-neutral-900">
-            <td className="px-4 py-3">
+            <td className="px-2 py-3 sm:px-4">
               <span className="inline-flex items-center gap-2 font-medium">
                 <span className={`h-[3px] w-4 rounded-full ${s.bg}`} />
                 {s.label}

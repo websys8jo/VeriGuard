@@ -1,4 +1,5 @@
 import { BASELINE_MODELS, fetchModelJudgments, fetchRules, fetchTexts, rollupRuleId } from "@/lib/p2/judgments";
+import { cachedJson } from "@/lib/cachedJson";
 
 /**
  * Model x rule-category matrix. Query params: level (major|mid, default major),
@@ -65,7 +66,7 @@ export async function GET(request: Request) {
       };
     });
 
-    return Response.json({
+    return cachedJson({
       level,
       categories: categories.map((c) => ({ id: c.id, source: c.source, ruleText: c.ruleText })),
       models: BASELINE_MODELS,

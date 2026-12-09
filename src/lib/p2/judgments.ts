@@ -1,4 +1,5 @@
 import "server-only";
+import { cacheLife } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fetchAllRows } from "@/lib/supabase/fetchAll";
 import { ancestorsOf, childrenOf, rootsOf, type RuleNode } from "@/lib/rules/tree";
@@ -22,7 +23,17 @@ export interface TextMeta {
   humanLabel: "violation" | "normal" | null;
 }
 
+/*
+ * These loaders page through whole tables 1000 rows at a time (~53k judgment
+ * rows per model), which made every P2 request take 7-15s. The data is the
+ * offline evaluation output and only changes when the pipeline re-uploads it,
+ * so each loader is cached on the server ('use cache', keyed by its
+ * primitive arguments) and refreshed hourly.
+ */
+
 export async function fetchRules(): Promise<RuleRow[]> {
+  "use cache";
+  cacheLife("hours");
   const supabase = createAdminClient();
   const { data, error } = await fetchAllRows<RuleRow>(
     supabase,
@@ -35,6 +46,15 @@ export async function fetchRules(): Promise<RuleRow[]> {
 }
 
 export async function fetchTexts(opts: { source?: string | null; split?: string | null }): Promise<TextMeta[]> {
+  // Normalise to primitives so equivalent calls share one cache entry.
+  const source = opts.source && opts.source !== "all" ? opts.source : null;
+  const split = opts.split && opts.split !== "all" ? opts.split : null;
+  return loadTexts(source, split);
+}
+
+async function loadTexts(source: string | null, split: string | null): Promise<TextMeta[]> {
+  "use cache";
+  cacheLife("hours");
   const supabase = createAdminClient();
   const { data, error } = await fetchAllRows<TextMeta>(
     supabase,
@@ -42,8 +62,8 @@ export async function fetchTexts(opts: { source?: string | null; split?: string 
     "id,source,split,goldRuleId:gold_rule_id,humanLabel:human_label",
     (q) => {
       let query = q.in("source", ["dna", "jigsaw"]).not("gold_rule_id", "is", null);
-      if (opts.source && opts.source !== "all") query = query.eq("source", opts.source);
-      if (opts.split && opts.split !== "all") query = query.eq("split", opts.split);
+      if (source) query = query.eq("source", source);
+      if (split) query = query.eq("split", split);
       return query;
     },
   );
@@ -56,6 +76,19 @@ export async function fetchModelJudgments(
   model: ModelName,
   textIds: Set<string>,
 ): Promise<Map<string, number>> {
+  // Cache the model's full table (keyed by model only) and filter here, so the
+  // large textIds set never becomes part of a cache key.
+  const rows = await loadModelJudgments(model);
+  const out = new Map<string, number>();
+  for (const [textId, prob] of rows) {
+    if (textIds.has(textId)) out.set(textId, prob);
+  }
+  return out;
+}
+
+async function loadModelJudgments(model: ModelName): Promise<[string, number][]> {
+  "use cache";
+  cacheLife("hours");
   const supabase = createAdminClient();
   const condition = MODEL_CONDITION[model];
   const { data, error } = await fetchAllRows<{ text_id: string; violation_prob: number }>(
@@ -69,11 +102,7 @@ export async function fetchModelJudgments(
         .or("text_id.ilike.dna__%,text_id.ilike.jigsaw__%"),
   );
   if (error) throw new Error(error);
-  const out = new Map<string, number>();
-  for (const row of data) {
-    if (textIds.has(row.text_id)) out.set(row.text_id, row.violation_prob);
-  }
-  return out;
+  return data.map((row) => [row.text_id, row.violation_prob]);
 }
 
 function toRuleNodes(rules: RuleRow[]): RuleNode[] {

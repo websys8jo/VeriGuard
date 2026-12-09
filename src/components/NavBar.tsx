@@ -17,7 +17,7 @@ export function NavBar() {
       <div className="header-inner">
         <Link href="/" className="brand" aria-label="VeriGuard 홈">
           <span className="brand-mark" aria-hidden="true" />
-          <span>VeriGuard</span>
+          <span className="brand-text">VeriGuard</span>
         </Link>
         <nav className="main-nav" aria-label="주 메뉴">
           {links.map((l) => {

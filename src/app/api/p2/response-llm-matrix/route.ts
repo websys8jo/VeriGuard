@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cachedJson } from "@/lib/cachedJson";
 import { fetchAllRows } from "@/lib/supabase/fetchAll";
 import { fetchModelJudgments, fetchRules, rollupRuleId } from "@/lib/p2/judgments";
 
@@ -79,7 +80,7 @@ export async function GET(request: Request) {
       };
     });
 
-    return Response.json({
+    return cachedJson({
       level,
       responseLlms,
       categories: categories.map((c) => ({ id: c.id, source: c.source, ruleText: c.ruleText })),
