@@ -190,8 +190,8 @@ export function RuleRevisionEditor() {
           <div>
             <div className="mb-1 text-xs font-medium text-neutral-500">수정 이력</div>
             {revisionsError && <p className="text-xs text-red-600">{revisionsError}</p>}
-            {revisionsData?.revisions.length === 0 && <p className="text-xs text-neutral-400">아직 수정안이 없습니다.</p>}
-            <ul className="space-y-2">
+            {revisionsData?.revisions.length === 0 && <p className="text-center text-xs text-neutral-400">아직 수정안이 없습니다.</p>}
+            <ul className="max-h-[280px] space-y-2 overflow-y-auto">
               {revisionsData?.revisions.map((rev) => (
                 <li key={rev.id} className="rounded border border-neutral-200 p-2 text-xs dark:border-neutral-800">
                   <div className="flex items-baseline justify-between text-neutral-400">

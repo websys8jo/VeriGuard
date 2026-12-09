@@ -88,8 +88,8 @@ export function ModelScatterPanel({ source, split, ruleId, selectedTextId, onSel
         </div>
       )}
 
-      {loading && <div className="text-xs text-neutral-500">불러오는 중…</div>}
-      {error && <div className="text-xs text-red-600">{error}</div>}
+      {loading && <div className="text-center text-xs text-neutral-500">불러오는 중…</div>}
+      {error && <div className="text-center text-xs text-red-600">{error}</div>}
       {data && points.length === 0 && (
         <div className="py-8 text-center text-xs text-neutral-400">두 모델이 겹치는 판정 데이터가 없습니다.</div>
       )}

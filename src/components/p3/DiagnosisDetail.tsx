@@ -17,8 +17,8 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
   const { data, loading, error } = useTextDiagnosis(textId);
   const [revealed, setRevealed] = useState(false);
 
-  if (loading) return <div className="p-4 text-sm text-neutral-500">불러오는 중…</div>;
-  if (error) return <div className="p-4 text-sm text-red-600">{error}</div>;
+  if (loading) return <div className="flex h-full items-center justify-center p-4 text-center text-sm text-neutral-500">불러오는 중…</div>;
+  if (error) return <div className="p-4 text-center text-sm text-red-600">{error}</div>;
   if (!data) return null;
 
   const { text, diagnosis, goldRule, retrievedRule, defaultRule } = data;

@@ -28,18 +28,18 @@ function LabelChip({ label }: { label: string }) {
 export function DiagnosisList({ source, k, cause, ruleId, selectedTextId, onSelectText }: Props) {
   const { data, loading, error } = useDiagnoses({ source, k, cause });
 
-  if (loading) return <div className="p-3 text-xs text-neutral-500">불러오는 중…</div>;
-  if (error) return <div className="p-3 text-xs text-red-600">{error}</div>;
+  if (loading) return <div className="p-3 text-center text-xs text-neutral-500">불러오는 중…</div>;
+  if (error) return <div className="p-3 text-center text-xs text-red-600">{error}</div>;
   if (!data) return null;
 
   const items = ruleId ? data.items.filter((it) => it.goldRuleId === ruleId) : data.items;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
+    <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">
       <div className="border-b border-neutral-200 bg-neutral-50 px-3 py-2 text-xs font-medium dark:border-neutral-800 dark:bg-neutral-900/60">
         틀린 글 <span className="font-mono tabular-nums text-neutral-500">({items.length}건)</span>
       </div>
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-h-0 flex-1 overflow-y-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="sticky top-0 z-10 bg-neutral-50 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400">
@@ -75,7 +75,7 @@ export function DiagnosisList({ source, k, cause, ruleId, selectedTextId, onSele
             ))}
           </tbody>
         </table>
-        {items.length === 0 && <div className="p-4 text-xs text-neutral-400">조건에 맞는 글이 없습니다.</div>}
+        {items.length === 0 && <div className="p-4 text-center text-xs text-neutral-400">조건에 맞는 글이 없습니다.</div>}
       </div>
     </div>
   );

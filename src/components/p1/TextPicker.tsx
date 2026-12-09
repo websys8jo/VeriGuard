@@ -24,7 +24,7 @@ export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: 
         placeholder="텍스트 id / 내용 검색…"
         className="mb-2 rounded border border-neutral-300 px-2 py-1 text-sm dark:border-neutral-700 dark:bg-neutral-900"
       />
-      {loading && <div className="text-xs text-neutral-500">불러오는 중…</div>}
+      {loading && <div className="text-center text-xs text-neutral-500">불러오는 중…</div>}
       <div className="flex-1 space-y-1 overflow-y-auto">
         {data?.map((t: TextListItem) => (
           <button
@@ -43,7 +43,7 @@ export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: 
             <div className="truncate text-neutral-700 dark:text-neutral-300">{t.raw_text}</div>
           </button>
         ))}
-        {data?.length === 0 && <div className="text-xs text-neutral-500">결과 없음</div>}
+        {data?.length === 0 && <div className="py-6 text-center text-xs text-neutral-500">결과 없음</div>}
       </div>
     </div>
   );

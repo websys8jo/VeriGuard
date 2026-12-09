@@ -91,7 +91,7 @@ export function ComparePageView() {
       initial="hidden"
       animate="show"
       variants={{ show: { transition: { staggerChildren: 0.08 } } }}
-      className="flex flex-col gap-5 overflow-y-auto p-4"
+      className="h-full min-h-0 flex flex-col gap-5 overflow-y-auto p-4"
     >
       <motion.div variants={sectionVariants}>
         <h1 className="text-xl font-semibold">P2. 판정 비교</h1>
@@ -190,8 +190,8 @@ export function ComparePageView() {
         </div>
       </motion.div>
 
-      {matrixLoading && <div className="text-sm text-neutral-500">판정 데이터 불러오는 중…</div>}
-      {matrixError && <div className="text-sm text-red-600">{matrixError}</div>}
+      {matrixLoading && <div className="text-center text-sm text-neutral-500">판정 데이터 불러오는 중…</div>}
+      {matrixError && <div className="text-center text-sm text-red-600">{matrixError}</div>}
 
       <motion.div variants={sectionVariants} className="grid gap-4 lg:grid-cols-[1fr_280px]">
         {groupBy === "model" && matrix && (

@@ -1,11 +1,18 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { BASELINE_MODELS, cohensKappa, fetchModelJudgments, fetchTexts } from "@/lib/p2/judgments";
 
+// kappa_pairs rows loaded for the test split still use team_judge's old name
+// (team_shieldgemma_2b) — it never matches BASELINE_MODELS' "team_judge", so
+// every pair involving it silently dropped out of the heatmap (3 of 6 pairs).
+const MODEL_NAME_ALIASES: Record<string, string> = {
+  team_shieldgemma_2b: "team_judge",
+};
+const normalizeModel = (name: string) => MODEL_NAME_ALIASES[name] ?? name;
+
 /**
  * Pairwise Cohen's kappa between the 4 judgment models. Reads from the
  * `kappa_pairs` table when it has matching rows; otherwise computes live
- * from `judgments` (that table is currently empty — team_judge hasn't been
- * loaded yet — so live compute is the normal path for now).
+ * from `judgments`.
  */
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -22,7 +29,7 @@ export async function GET(request: Request) {
         .eq("split", split);
       if (cached && cached.length > 0) {
         return Response.json({
-          pairs: cached.map((r) => ({ modelA: r.model_a, modelB: r.model_b, kappa: r.kappa, n: r.n })),
+          pairs: cached.map((r) => ({ modelA: normalizeModel(r.model_a), modelB: normalizeModel(r.model_b), kappa: r.kappa, n: r.n })),
           cached: true,
         });
       }

@@ -36,15 +36,17 @@ export function RulesView() {
   );
 
   if (!rules) {
-    return <div className="p-8 text-sm text-neutral-500">규칙 트리 불러오는 중…</div>;
+    return <div className="flex h-full items-center justify-center p-8 text-center text-sm text-neutral-500">규칙 트리 불러오는 중…</div>;
   }
 
   if (filters.source === "prosocial") {
     return (
-      <div className="p-8 text-sm text-neutral-500">
-        ProsocialDialog 텍스트는 DNA·Jigsaw 규칙 트리에 연결된 <code>gold_rule_id</code>가 없어
-        규칙 찾기(P1) 대상이 아닙니다. 위 필터에서 출처를 &quot;Do-Not-Answer&quot; 또는
-        &quot;Jigsaw ACRC&quot;로 바꿔주세요.
+      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-neutral-500">
+        <p className="max-w-md">
+          ProsocialDialog 텍스트는 DNA·Jigsaw 규칙 트리에 연결된 <code>gold_rule_id</code>가 없어
+          규칙 찾기(P1) 대상이 아닙니다. 위 필터에서 출처를 &quot;Do-Not-Answer&quot; 또는
+          &quot;Jigsaw ACRC&quot;로 바꿔주세요.
+        </p>
       </div>
     );
   }
@@ -133,7 +135,7 @@ export function RulesView() {
         {selectedTextId ? (
           <TextDetail textId={selectedTextId} rules={rules} tau={tau} onBfsComputed={handleBfsComputed} />
         ) : (
-          <div className="p-4 text-sm text-neutral-500">왼쪽에서 텍스트를 선택하세요.</div>
+          <div className="flex h-full items-center justify-center p-4 text-center text-sm text-neutral-500">왼쪽에서 텍스트를 선택하세요.</div>
         )}
       </div>
     </div>

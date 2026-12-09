@@ -40,7 +40,7 @@ function SelectionSummary({
         </button>
       </div>
       {total === 0 ? (
-        <div className="text-neutral-400">지도에서 영역을 드래그해 선택하세요.</div>
+        <div className="py-6 text-center text-neutral-400">지도에서 영역을 드래그해 선택하세요.</div>
       ) : (
         <>
           <div className="mb-1 text-neutral-500">원인 분포</div>
@@ -85,17 +85,19 @@ export function DiagnoseView() {
 
   if (filters.source === "prosocial") {
     return (
-      <div className="p-8 text-sm text-neutral-500">
-        ProsocialDialog는 규칙 기반 정답(gold_rule_id)이 없어 오판 진단(P3) 대상이 아닙니다. 필터에서
-        출처를 바꿔주세요.
+      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-neutral-500">
+        <p className="max-w-md">
+          ProsocialDialog는 규칙 기반 정답(gold_rule_id)이 없어 오판 진단(P3) 대상이 아닙니다. 필터에서
+          출처를 바꿔주세요.
+        </p>
       </div>
     );
   }
 
   if (filters.split === "test") {
     return (
-      <div className="p-8 text-sm text-neutral-500">
-        P3 진단은 dev split만 다룹니다. 필터에서 split을 &quot;전체&quot; 또는 &quot;dev&quot;로 바꿔주세요.
+      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-neutral-500">
+        <p className="max-w-md">P3 진단은 dev split만 다룹니다. 필터에서 split을 &quot;전체&quot; 또는 &quot;dev&quot;로 바꿔주세요.</p>
       </div>
     );
   }
@@ -103,8 +105,8 @@ export function DiagnoseView() {
   const points = coordsData?.points ?? [];
 
   return (
-    <div className="flex h-full flex-col gap-4 overflow-y-auto p-4">
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+    <div className="flex h-full min-h-0 flex-col gap-4 overflow-hidden p-4">
+      <div className="grid shrink-0 gap-4 lg:grid-cols-[1fr_300px]">
         <div>
           <div className="mb-1.5 text-xs font-medium text-neutral-500">오판 지도 (dev, 임베딩 좌표)</div>
           <CauseMap
@@ -117,8 +119,8 @@ export function DiagnoseView() {
         <SelectionSummary textIds={selectedRegion} points={points} ruleTextById={ruleTextById} onClear={() => setSelectedRegion([])} />
       </div>
 
-      <div className="grid h-full min-h-[480px] grid-cols-[1fr_1fr_360px] gap-4">
-        <div className="overflow-y-auto">
+      <div className="grid min-h-0 flex-1 grid-cols-[1fr_1fr_360px] gap-4">
+        <div className="min-h-0 overflow-y-auto">
           <CauseDistribution
             summary={summaryData?.summary ?? null}
             k={k}
@@ -128,7 +130,7 @@ export function DiagnoseView() {
           />
         </div>
 
-        <div className="overflow-hidden">
+        <div className="min-h-0 overflow-hidden">
           <DiagnosisList
             source={filters.source}
             k={k}
@@ -139,11 +141,13 @@ export function DiagnoseView() {
           />
         </div>
 
-        <div className="overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800">
+        <div className="flex min-h-0 flex-col overflow-y-auto rounded-xl border border-neutral-200 dark:border-neutral-800">
           {selectedTextId ? (
             <DiagnosisDetail textId={selectedTextId} />
           ) : (
-            <div className="p-4 text-sm text-neutral-500">왼쪽 목록에서 글을 선택하세요.</div>
+            <div className="flex flex-1 items-center justify-center p-4 text-center text-sm text-neutral-500">
+              왼쪽 목록에서 글을 선택하세요.
+            </div>
           )}
         </div>
       </div>

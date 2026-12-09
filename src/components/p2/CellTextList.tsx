@@ -35,8 +35,8 @@ export function CellTextList({ ruleId, source, split, selectedTextId, onSelectTe
   const { data, loading, error } = useCellTexts({ ruleId, source, split });
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
 
-  if (loading) return <div className="p-3 text-xs text-neutral-500">텍스트 불러오는 중…</div>;
-  if (error) return <div className="p-3 text-xs text-red-600">{error}</div>;
+  if (loading) return <div className="p-3 text-center text-xs text-neutral-500">텍스트 불러오는 중…</div>;
+  if (error) return <div className="p-3 text-center text-xs text-red-600">{error}</div>;
   if (!data) return null;
 
   return (

@@ -52,8 +52,8 @@ export function TextDetail({ textId, rules, tau, onBfsComputed }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [computed]);
 
-  if (loading) return <div className="p-4 text-sm text-neutral-500">불러오는 중…</div>;
-  if (error) return <div className="p-4 text-sm text-red-600">{error}</div>;
+  if (loading) return <div className="p-4 text-center text-sm text-neutral-500">불러오는 중…</div>;
+  if (error) return <div className="p-4 text-center text-sm text-red-600">{error}</div>;
   if (!data || !computed) return null;
 
   return (

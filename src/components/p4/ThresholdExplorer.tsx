@@ -58,9 +58,9 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
   const compareParams = applied !== null && current !== null ? { source, split, before: applied, after: current } : null;
   const { data: compare, loading: compareLoading } = useThresholdCompare(compareParams);
 
-  if (sweepLoading || !sweep) return <div className="p-4 text-sm text-neutral-500">불러오는 중…</div>;
+  if (sweepLoading || !sweep) return <div className="p-4 text-center text-sm text-neutral-500">불러오는 중…</div>;
   if (applied === null || current === null) {
-    return <div className="p-4 text-sm text-neutral-500">이 출처엔 적용된 임계값 기록이 없습니다.</div>;
+    return <div className="p-4 text-center text-sm text-neutral-500">이 출처엔 적용된 임계값 기록이 없습니다.</div>;
   }
 
   return (
@@ -120,7 +120,7 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
             </div>
             <div className="max-h-[320px] overflow-y-auto">
               {compare.flipped.length === 0 ? (
-                <div className="p-4 text-xs text-neutral-400">이 구간에서는 판정이 뒤집히지 않습니다.</div>
+                <div className="p-4 text-center text-xs text-neutral-400">이 구간에서는 판정이 뒤집히지 않습니다.</div>
               ) : (
                 <table className="w-full text-xs">
                   <thead>

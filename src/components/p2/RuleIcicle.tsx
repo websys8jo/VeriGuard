@@ -67,8 +67,8 @@ export function RuleIcicle({ split, onSelectRule }: Props) {
     return positioned.descendants();
   }, [focusNode]);
 
-  if (loading) return <div className="p-3 text-xs text-neutral-500">규칙 계층 불러오는 중…</div>;
-  if (error) return <div className="p-3 text-xs text-red-600">{error}</div>;
+  if (loading) return <div className="p-3 text-center text-xs text-neutral-500">규칙 계층 불러오는 중…</div>;
+  if (error) return <div className="p-3 text-center text-xs text-red-600">{error}</div>;
 
   return (
     <div className="rounded-xl border border-neutral-200 p-3 dark:border-neutral-800">
