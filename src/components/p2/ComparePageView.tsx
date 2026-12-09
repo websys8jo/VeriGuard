@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { MODEL_LABELS } from "@/lib/p2/models";
@@ -34,29 +34,23 @@ function Stat({ label, value, format, sub }: { label: string; value: number; for
 export function ComparePageView() {
   const { filters, setFilters, selectedTextId, setSelectedTextId } = useAppStore();
   const [level, setLevel] = useState<"major" | "mid">("major");
-  const [groupBy, setGroupBy] = useState<"model" | "responseLlm">("model");
+  const [groupByChoice, setGroupByChoice] = useState<"model" | "responseLlm">("model");
   const [selectedCell, setSelectedCell] = useState<{ model: string; ruleId: string } | null>(null);
-  const [focusRuleId, setFocusRuleId] = useState<string | null>(filters.ruleId);
 
   const source = filters.source;
   const split = filters.split;
+  // The global rule filter (FilterBar dropdown) IS this view's rule focus —
+  // clicking the matrix/icicle below writes back into it, so there's a
+  // single source of truth instead of a second piece of state to keep in sync.
+  const focusRuleId = filters.ruleId;
+  // response_llm only exists for DNA — fall back out of that grouping if the
+  // source filter moves away from it, derived at render time rather than
+  // corrected after the fact in an effect.
+  const groupBy = groupByChoice === "responseLlm" && source !== "dna" && source !== "all" ? "model" : groupByChoice;
 
   const { data: matrix, loading: matrixLoading, error: matrixError } = useMatrix({ level, source, split });
   const { data: kappa } = useKappa({ source, split });
   const { data: responseLlmMatrix } = useResponseLlmMatrix({ level, split });
-
-  // The global rule filter (FilterBar dropdown) drives this view's rule focus
-  // too, instead of only reacting to clicks inside the matrix/icicle.
-  useEffect(() => {
-    if (filters.ruleId !== focusRuleId) setFocusRuleId(filters.ruleId);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filters.ruleId]);
-
-  // response_llm only exists for DNA — fall back out of that grouping if the
-  // source filter moves away from it instead of silently showing a blank slot.
-  useEffect(() => {
-    if (groupBy === "responseLlm" && source !== "dna" && source !== "all") setGroupBy("model");
-  }, [source, groupBy]);
 
   const stats = useMemo(() => {
     if (!matrix) return null;
@@ -165,7 +159,7 @@ export function ComparePageView() {
           <span className="mr-1 text-neutral-500">행렬 기준</span>
           <div className="inline-flex rounded-lg bg-neutral-100 p-0.5 dark:bg-neutral-900">
             <button
-              onClick={() => setGroupBy("model")}
+              onClick={() => setGroupByChoice("model")}
               className={`rounded-md px-2.5 py-1 transition-colors ${
                 groupBy === "model"
                   ? "bg-white font-medium text-neutral-900 shadow-sm dark:bg-neutral-700 dark:text-neutral-50"
@@ -175,7 +169,7 @@ export function ComparePageView() {
               판정 모델별
             </button>
             <button
-              onClick={() => source === "dna" || source === "all" ? setGroupBy("responseLlm") : undefined}
+              onClick={() => (source === "dna" || source === "all" ? setGroupByChoice("responseLlm") : undefined)}
               disabled={source !== "dna" && source !== "all"}
               title={source !== "dna" && source !== "all" ? "응답 LLM 정보는 DNA(Do-Not-Answer)에만 있습니다" : undefined}
               className={`rounded-md px-2.5 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
@@ -201,7 +195,6 @@ export function ComparePageView() {
             onSelectCell={(model, ruleId) => {
               setSelectedCell((prev) => (prev?.model === model && prev?.ruleId === ruleId ? null : { model, ruleId }));
               const next = selectedCell?.model === model && selectedCell?.ruleId === ruleId ? null : ruleId;
-              setFocusRuleId(next);
               setFilters({ ruleId: next });
             }}
           />
@@ -219,9 +212,7 @@ export function ComparePageView() {
           split={split}
           onSelectRule={(ruleId) => {
             setSelectedCell(null);
-            const next = focusRuleId === ruleId ? null : ruleId;
-            setFocusRuleId(next);
-            setFilters({ ruleId: next });
+            setFilters({ ruleId: focusRuleId === ruleId ? null : ruleId });
           }}
         />
       </motion.div>

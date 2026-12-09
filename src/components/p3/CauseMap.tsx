@@ -122,7 +122,8 @@ export function CauseMap({ points, selectedTextId, onSelectText, onSelectRegion 
       <svg
         ref={svgRef}
         viewBox={`0 0 ${W} ${H}`}
-        className="w-full cursor-crosshair touch-none rounded-lg border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950"
+        preserveAspectRatio="none"
+        className="h-[220px] w-full cursor-crosshair touch-none rounded-lg border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950"
         onPointerDown={handleDown}
         onPointerMove={handleMove}
         onPointerUp={handleUp}
