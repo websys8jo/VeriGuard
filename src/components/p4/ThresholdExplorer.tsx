@@ -172,6 +172,9 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
 
   if (sweepError) return <div className="p-4 text-center text-sm text-red-600">임계값 곡선을 불러오지 못했습니다: {sweepError}</div>;
   if (sweepLoading || !sweep) return <div className="p-4 text-center text-sm text-neutral-500">불러오는 중…</div>;
+  if (sweep.n === 0 || sweep.curve.length === 0) {
+    return <div className="rounded-xl border border-neutral-200 p-8 text-center text-sm text-neutral-500 dark:border-neutral-800">선택한 데이터에 판정 결과가 없어 그래프를 표시할 수 없습니다.</div>;
+  }
   if (applied === null || current === null) {
     return <div className="p-4 text-center text-sm text-neutral-500">이 출처엔 적용된 임계값 기록이 없습니다.</div>;
   }
@@ -191,7 +194,7 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-neutral-200 px-5 pb-4 pt-4 dark:border-neutral-800">
-        <div className="mb-3 flex items-baseline justify-between gap-4">
+        <div className="mb-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="text-[15px] font-semibold tracking-tight">임계값 민감도</h2>
           <span className="font-mono text-xs text-neutral-500 tabular-nums">
             team_judge · {source === "dna" ? "Do-Not-Answer" : "Jigsaw ACRC"} · {split} · n={sweep.n}
@@ -199,7 +202,7 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
         </div>
 
         {/* 적용값 · 조정값 · 되돌리기: fixed-width numbers so nothing shifts while sliding */}
-        <div className="mb-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-stretch overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800">
+        <div className="mb-4 grid grid-cols-2 items-stretch overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-800 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
           <div className="px-4 py-3">
             <div className="flex items-center gap-1.5 text-xs text-neutral-500 dark:text-neutral-400">
               <AppliedGlyph />
@@ -222,7 +225,7 @@ export function ThresholdExplorer({ source, split }: { source: "dna" | "jigsaw";
               </span>
             </div>
           </div>
-          <div className="flex items-center border-l border-neutral-200 px-4 dark:border-neutral-800">
+          <div className="col-span-2 flex items-center justify-end border-t border-neutral-200 px-4 py-2 dark:border-neutral-800 2xl:col-span-1 2xl:border-l 2xl:border-t-0">
             <button
               onClick={() => setTouched(null)}
               disabled={!isAdjusted}

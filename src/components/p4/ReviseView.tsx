@@ -23,7 +23,7 @@ export function ReviseView() {
     // (each column scrolling on its own) on presentation-width screens.
     <div className="grid h-full min-h-0 gap-4 overflow-y-auto p-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:overflow-hidden">
       <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto">
-        <ThresholdExplorer source={source} split={split} />
+        <ThresholdExplorer key={`${source}-${split}`} source={source} split={split} />
       </div>
       <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto">
         <RuleRevisionEditor />

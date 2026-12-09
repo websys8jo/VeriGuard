@@ -1,20 +1,16 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ConfusionMetrics } from "@/lib/p4/useP4Data";
 
-const W = 720;
-const H = 244;
-const M = { top: 32, right: 18, bottom: 26, left: 40 };
-const PLOT_W = W - M.left - M.right;
+const H = 320;
+const M = { top: 42, right: 18, bottom: 46, left: 44 };
 const PLOT_H = H - M.top - M.bottom;
 
-const x = (t: number) => M.left + t * PLOT_W;
 const y = (v: number) => M.top + (1 - v) * PLOT_H;
 
-/** Horizontal padding (as % of chart width) that lines a full-width control up
- * with the plot area — used to align the slider under the chart. */
-export const PLOT_INSET = { left: `${(M.left / W) * 100}%`, right: `${(M.right / W) * 100}%` };
+/** Keep the slider aligned with the chart's fixed pixel margins. */
+export const PLOT_INSET = { left: `${M.left}px`, right: `${M.right}px` };
 
 // Categorical slots 1/2/3 (blue/orange/aqua) — fixed order. The two threshold
 // markers deliberately avoid these hues: applied = grey dashed, adjusted =
@@ -24,10 +20,6 @@ export const SERIES: { key: "precision" | "recall" | "f1"; label: string; stroke
   { key: "recall", label: "재현율", stroke: "stroke-cause-2", bg: "bg-cause-2" },
   { key: "f1", label: "F1", stroke: "stroke-cause-3", bg: "bg-cause-3" },
 ];
-
-function pathFor(curve: ConfusionMetrics[], key: keyof ConfusionMetrics) {
-  return curve.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.threshold).toFixed(1)},${y(p[key] as number).toFixed(1)}`).join(" ");
-}
 
 /** Legend glyphs shared by the chart legend, the header and the metric table. */
 export function AppliedGlyph() {
@@ -57,8 +49,24 @@ interface Props {
 }
 
 export function ThresholdCurve({ curve, appliedThreshold, selected, onSelect }: Props) {
+  const boxRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(720);
   const [hoverT, setHoverT] = useState<number | null>(null);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width > 0) setWidth(entry.contentRect.width);
+    });
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, []);
+  const W = width;
+  const PLOT_W = W - M.left - M.right;
+  const x = (t: number) => M.left + t * PLOT_W;
+  const pathFor = (key: "precision" | "recall" | "f1") =>
+    curve.map((p, i) => `${i === 0 ? "M" : "L"}${x(p.threshold).toFixed(1)},${y(p[key]).toFixed(1)}`).join(" ");
 
   const tFromClientX = (clientX: number) => {
     const rect = svgRef.current?.getBoundingClientRect();
@@ -77,12 +85,14 @@ export function ThresholdCurve({ curve, appliedThreshold, selected, onSelect }: 
   };
 
   const handleDown = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (e.button !== 0 || curve.length === 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     const t = tFromClientX(e.clientX);
     if (t !== null) onSelect(Math.round(t * 100) / 100);
   };
 
   const hoverPoint = hoverT !== null && curve.length > 0 ? nearest(hoverT) : null;
+  const selectedPoint = curve.length > 0 ? nearest(selected) : null;
 
   // Marker labels sit in the top band, on opposite sides of their lines (the
   // adjusted label on the side it moved toward), then get clamped inside the
@@ -104,7 +114,7 @@ export function ThresholdCurve({ curve, appliedThreshold, selected, onSelect }: 
   const labelsStacked = appliedThreshold !== null && Math.abs(adjustedLabelX - appliedLabelX) < LABEL_W + 4;
 
   return (
-    <div>
+    <div ref={boxRef} className="min-w-0">
       <ul className="mb-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px] text-neutral-700 dark:text-neutral-300" aria-label="차트 범례">
         {SERIES.map((s) => (
           <li key={s.key} className="flex items-center gap-1.5">
@@ -126,12 +136,16 @@ export function ThresholdCurve({ curve, appliedThreshold, selected, onSelect }: 
         <svg
           ref={svgRef}
           viewBox={`0 0 ${W} ${H}`}
-          style={{ aspectRatio: `${W} / ${H}` }}
-          className="h-auto w-full cursor-crosshair touch-none select-none"
+          style={{ height: H }}
+          className="w-full cursor-crosshair touch-none select-none"
           role="img"
           aria-label="임계값에 따른 정밀도·재현율·F1 곡선"
           onPointerMove={handleMove}
           onPointerDown={handleDown}
+          onPointerUp={(e) => {
+            if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+          }}
+          onPointerCancel={() => setHoverT(null)}
           onPointerLeave={() => setHoverT(null)}
         >
           {/* gridlines + axis labels */}
@@ -146,19 +160,21 @@ export function ThresholdCurve({ curve, appliedThreshold, selected, onSelect }: 
                 strokeWidth={1}
               />
               <text x={M.left - 8} y={y(v)} textAnchor="end" dominantBaseline="middle" className="fill-neutral-400 font-mono" fontSize={10}>
-                {v.toFixed(2)}
+                {Math.round(v * 100)}%
               </text>
             </g>
           ))}
           {[0, 0.25, 0.5, 0.75, 1].map((t) => (
-            <text key={t} x={x(t)} y={H - 8} textAnchor="middle" className="fill-neutral-400 font-mono" fontSize={10}>
+            <text key={t} x={x(t)} y={H - 27} textAnchor="middle" className="fill-neutral-400 font-mono" fontSize={11}>
               {t.toFixed(2)}
             </text>
           ))}
+          <text x={M.left} y={12} fontSize={11} className="fill-neutral-500">성능</text>
+          <text x={M.left + PLOT_W / 2} y={H - 5} textAnchor="middle" fontSize={11} className="fill-neutral-500">판정 임계값</text>
 
           {/* the 3 curves */}
           {SERIES.map((s) => (
-            <path key={s.key} d={pathFor(curve, s.key)} fill="none" strokeWidth={2.25} strokeLinejoin="round" strokeLinecap="round" className={s.stroke} />
+            <path key={s.key} d={pathFor(s.key)} fill="none" strokeWidth={s.key === "f1" ? 3 : 2} strokeLinejoin="round" strokeLinecap="round" className={s.stroke} />
           ))}
 
           {/* applied threshold — grey dashed reference line */}
@@ -193,6 +209,12 @@ export function ThresholdCurve({ curve, appliedThreshold, selected, onSelect }: 
               조정 <tspan className="font-mono">{selected.toFixed(3)}</tspan>
             </text>
           </g>
+
+          {selectedPoint && SERIES.map((s) => (
+            <circle key={`selected-${s.key}`} cx={x(selectedPoint.threshold)} cy={y(selectedPoint[s.key])}
+              r={4} className={`${s.bg.replace("bg-", "fill-")} stroke-white dark:stroke-neutral-950`}
+              strokeWidth={2} pointerEvents="none" />
+          ))}
 
           {hoverPoint &&
             SERIES.map((s) => (
