@@ -237,6 +237,29 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   .perf-head span:nth-child(3), .perf-head span:nth-child(4) { grid-row: 1; }
 }
 
+/* ── P3 diagnose: map + selection summary ─────────────── */
+/* Map column ≈ 2/3 of the row, but never wider than a 4:3 map whose height
+   fits the first screen (header 56 + filter bar + card chrome ≈ 250px), so the
+   summary beside it and the list below are not pushed out of view. */
+.p3-stage { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 1024px) {
+  .p3-stage {
+    grid-template-columns:
+      minmax(0, max(440px, min(calc((100% - 16px) * 2 / 3), calc((100vh - 250px) * 4 / 3) + 34px)))
+      minmax(300px, 1fr);
+  }
+}
+
+/* ── P4 threshold slider: thin track, filled up to the thumb ─ */
+.vg-range { width: 100%; height: 20px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.vg-range::-webkit-slider-runnable-track { height: 3px; border-radius: 999px; background: var(--line); }
+.vg-range::-moz-range-track { height: 3px; border-radius: 999px; background: var(--line); }
+.vg-range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -6.5px; border-radius: 50%; background: var(--foreground); border: 3px solid var(--background); box-shadow: 0 0 0 1px var(--foreground); }
+.vg-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: var(--foreground); border: 3px solid var(--background); box-shadow: 0 0 0 1px var(--foreground); }
+.vg-range:focus-visible { outline: none; }
+.vg-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 1px var(--foreground), 0 0 0 5px color-mix(in srgb, var(--accent) 35%, transparent); }
+.vg-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 1px var(--foreground), 0 0 0 5px color-mix(in srgb, var(--accent) 35%, transparent); }
+
 /* ── Live demo ──────────────────────────────────────────── */
 .demo { max-width: 640px; }
 .demo-toggle { display: flex; gap: 8px; }
