@@ -30,23 +30,27 @@ const correctness = [
   { value: "wrong", label: "틀림" },
 ] as const;
 
-export function FilterBar({ mode }: { mode?: "p1" }) {
+export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
   const isP1 = mode === "p1";
+  const isP4 = mode === "p4";
+  const isP3 = mode === "p3";
+  const modelDisabled = Boolean(mode);
+  const correctnessDisabled = Boolean(mode);
   const { filters, setFilters, resetFilters } = useAppStore();
   const { data: rules } = useRules();
 
   const ruleOptions = (rules ?? [])
-    .filter((r) => isP1 ? r.source === (filters.source === "jigsaw" ? "jigsaw" : "dna") : filters.source === "all" || r.source === filters.source)
+    .filter((r) => isP1 || isP4 ? r.source === (filters.source === "jigsaw" ? "jigsaw" : "dna") : filters.source === "all" || r.source === filters.source)
     .sort((a, b) => (a.source === b.source ? a.level.localeCompare(b.level) : a.source.localeCompare(b.source)));
 
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        value={isP1 && filters.source === "all" ? "dna" : filters.source}
+        value={(isP1 || isP4) && filters.source === "all" ? "dna" : filters.source}
         onChange={(e) => setFilters({ source: e.target.value as typeof filters.source })}
       >
-        {sources.filter((s) => !isP1 || s.value !== "all").map((s) => (
+        {sources.filter((s) => !(isP1 || isP4) || s.value !== "all").map((s) => (
           <option key={s.value} value={s.value}>
             {s.label}
           </option>
@@ -55,10 +59,12 @@ export function FilterBar({ mode }: { mode?: "p1" }) {
 
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        value={isP1 && filters.split === "all" ? "dev" : filters.split}
+        value={isP3 ? "dev" : filters.split === "all" ? isP1 ? "dev" : isP4 ? "test" : "all" : filters.split}
+        disabled={isP3}
+        title={isP3 ? "P3 진단은 dev 데이터만 제공합니다." : undefined}
         onChange={(e) => setFilters({ split: e.target.value as typeof filters.split })}
       >
-        {splits.filter((s) => !isP1 || s.value !== "all").map((s) => (
+        {splits.filter((s) => !(isP1 || isP4 || isP3) || s.value !== "all").map((s) => (
           <option key={s.value} value={s.value}>
             {s.label}
           </option>
@@ -67,9 +73,9 @@ export function FilterBar({ mode }: { mode?: "p1" }) {
 
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        disabled={isP1}
-        title={isP1 ? "P1 규칙 탐색에는 판정 모델 필터가 적용되지 않습니다." : undefined}
-        value={isP1 ? "all" : filters.model}
+        disabled={modelDisabled}
+        title={modelDisabled ? "이 화면의 모델 범위는 각 분석에 표시됩니다. 상단 모델 필터는 적용되지 않습니다." : undefined}
+        value={isP3 || isP4 ? "team_judge" : modelDisabled ? "all" : filters.model}
         onChange={(e) => setFilters({ model: e.target.value as typeof filters.model })}
       >
         {models.map((m) => (
@@ -81,9 +87,9 @@ export function FilterBar({ mode }: { mode?: "p1" }) {
 
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        disabled={isP1}
-        title={isP1 ? "P1 규칙 탐색에는 판정 정오 필터가 적용되지 않습니다." : undefined}
-        value={isP1 ? "all" : filters.correctness}
+        disabled={correctnessDisabled}
+        title={correctnessDisabled ? "이 화면에는 판정 정오 필터가 적용되지 않습니다." : undefined}
+        value={isP3 ? "wrong" : correctnessDisabled ? "all" : filters.correctness}
         onChange={(e) =>
           setFilters({ correctness: e.target.value as typeof filters.correctness })
         }
@@ -97,7 +103,9 @@ export function FilterBar({ mode }: { mode?: "p1" }) {
 
       <select
         className="max-w-[220px] rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        value={filters.ruleId ?? ""}
+        disabled={isP4}
+        title={isP4 ? "수정할 규칙은 오른쪽 편집기에서 선택합니다." : mode === "p2" ? "규칙 선택은 아래 사례 목록과 산점도에 적용됩니다." : undefined}
+        value={isP4 ? "" : filters.ruleId ?? ""}
         onChange={(e) => setFilters({ ruleId: e.target.value || null })}
       >
         <option value="">전체 규칙</option>

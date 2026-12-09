@@ -9,6 +9,8 @@ import { useHierarchy, type HierarchyNode } from "@/lib/p2/useP2Data";
 
 interface Props {
   split: string;
+  source: "dna" | "jigsaw";
+  onSourceChange: (source: "dna" | "jigsaw") => void;
   onSelectRule: (ruleId: string) => void;
 }
 
@@ -44,8 +46,7 @@ function pathTo(index: Map<string, Indexed>, id: string): HierarchyNode[] {
   return path;
 }
 
-export function RuleIcicle({ split, onSelectRule }: Props) {
-  const [source, setSource] = useState<"dna" | "jigsaw">("dna");
+export function RuleIcicle({ split, source, onSourceChange, onSelectRule }: Props) {
   const [model, setModel] = useState<ModelName>("llama_guard_3_1b");
   const [focusId, setFocusId] = useState<string | null>(null);
 
@@ -80,7 +81,7 @@ export function RuleIcicle({ split, onSelectRule }: Props) {
               <button
                 key={s}
                 onClick={() => {
-                  setSource(s);
+                  onSourceChange(s);
                   setFocusId(null);
                 }}
                 className={`rounded-md px-2.5 py-1 transition-colors ${

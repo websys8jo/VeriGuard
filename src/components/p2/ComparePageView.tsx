@@ -191,7 +191,7 @@ export function ComparePageView() {
         {groupBy === "model" && matrix && (
           <JudgmentMatrix
             matrix={matrix}
-            selected={selectedCell}
+            selected={selectedCell?.ruleId === focusRuleId ? selectedCell : null}
             onSelectCell={(model, ruleId) => {
               setSelectedCell((prev) => (prev?.model === model && prev?.ruleId === ruleId ? null : { model, ruleId }));
               const next = selectedCell?.model === model && selectedCell?.ruleId === ruleId ? null : ruleId;
@@ -207,18 +207,22 @@ export function ComparePageView() {
         <SourceMetricsPanel source={source} split={split} />
       </motion.div>
 
-      <motion.div variants={sectionVariants}>
+      {source !== "prosocial" && <motion.div variants={sectionVariants}>
         <RuleIcicle
+          key={`${source}-${split}`}
+          source={source === "jigsaw" ? "jigsaw" : "dna"}
+          onSourceChange={(next) => { setSelectedCell(null); setFilters({ source: next }); }}
           split={split}
           onSelectRule={(ruleId) => {
             setSelectedCell(null);
             setFilters({ ruleId: focusRuleId === ruleId ? null : ruleId });
           }}
         />
-      </motion.div>
+      </motion.div>}
 
       {focusRuleId && (
         <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3 }}>
+          <p className="mb-2 text-xs text-neutral-500">선택한 규칙의 사례입니다. 위 행렬과 요약 지표는 전체 규칙 기준입니다.</p>
           <CellTextList
             ruleId={focusRuleId}
             source={source}

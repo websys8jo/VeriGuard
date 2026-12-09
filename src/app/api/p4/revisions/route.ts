@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rejudgeAuthError } from "@/lib/p4/rejudgeAuth";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -30,18 +31,38 @@ interface CreateBody {
  * metrics" can't be measured until one is. before_metrics snapshots the
  * model's current test-split performance on this rule's source, for context. */
 export async function POST(request: Request) {
-  const body = (await request.json()) as CreateBody;
-  if (!body.ruleId || !body.beforeText || !body.afterText) {
+  const authError = rejudgeAuthError(request);
+  if (authError) return authError;
+  let body: CreateBody;
+  try {
+    const json: unknown = await request.json();
+    if (!json || typeof json !== "object" || Array.isArray(json)) throw new Error();
+    body = json as CreateBody;
+  } catch {
+    return Response.json({ error: "올바른 JSON 요청이 필요합니다." }, { status: 400 });
+  }
+  if (typeof body.ruleId !== "string" || !body.ruleId ||
+      typeof body.beforeText !== "string" || !body.beforeText.trim() ||
+      typeof body.afterText !== "string" || !body.afterText.trim() || body.afterText.length > 4000 ||
+      (body.author !== undefined && (typeof body.author !== "string" || body.author.length > 100)) ||
+      (body.beforeExamples !== undefined && !Array.isArray(body.beforeExamples)) ||
+      (body.afterExamples !== undefined && !Array.isArray(body.afterExamples))) {
     return Response.json({ error: "ruleId, beforeText, afterText are required" }, { status: 400 });
   }
 
   const supabase = createAdminClient();
   const { data: rule, error: ruleError } = await supabase
     .from("rules")
-    .select("source")
+    .select("source,rule_text")
     .eq("id", body.ruleId)
     .single();
   if (ruleError) return Response.json({ error: ruleError.message }, { status: 404 });
+  if (body.beforeText !== rule.rule_text) {
+    return Response.json({ error: "원본 규칙이 변경되었습니다. 새로고침 후 다시 저장하세요." }, { status: 409 });
+  }
+  if (body.afterText.trim() === rule.rule_text.trim()) {
+    return Response.json({ error: "기존 규칙과 다른 문장을 입력하세요." }, { status: 400 });
+  }
 
   const { data: metricsRows, error: metricsError } = await supabase
     .from("metrics_cache")

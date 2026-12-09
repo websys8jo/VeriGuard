@@ -25,6 +25,7 @@ export async function GET(request: Request) {
         .eq("model_name", "team_judge")
         .eq("condition", "default")
         .eq("metric_name", "threshold")
+        .eq("split", "test")
         .maybeSingle(),
     ]);
     if (thresholdError) throw new Error(thresholdError.message);

@@ -2,6 +2,8 @@
 
 import { CAUSE_BG_CLASS, CAUSE_LABELS, type CauseCode, type K } from "@/lib/p3/causes";
 import { useDiagnoses } from "@/lib/p3/useP3Data";
+import { useRules } from "@/lib/rules/useP1Data";
+import { ancestorsOf } from "@/lib/rules/tree";
 
 interface Props {
   source: string;
@@ -27,12 +29,13 @@ function LabelChip({ label }: { label: string }) {
 
 export function DiagnosisList({ source, k, cause, ruleId, selectedTextId, onSelectText }: Props) {
   const { data, loading, error } = useDiagnoses({ source, k, cause });
+  const { data: rules } = useRules();
 
   if (loading) return <div className="p-3 text-center text-xs text-neutral-500">불러오는 중…</div>;
   if (error) return <div className="p-3 text-center text-xs text-red-600">{error}</div>;
   if (!data) return null;
 
-  const items = ruleId ? data.items.filter((it) => it.goldRuleId === ruleId) : data.items;
+  const items = ruleId ? data.items.filter((it) => ancestorsOf(rules ?? [], it.goldRuleId).some((r) => r.id === ruleId)) : data.items;
 
   return (
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-800">

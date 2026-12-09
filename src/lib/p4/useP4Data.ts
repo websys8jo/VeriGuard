@@ -68,8 +68,8 @@ export interface RuleRevision {
   created_at: string;
 }
 
-export function useRevisions(ruleId: string | null) {
-  return useFetch<{ revisions: RuleRevision[] }>(`/api/p4/revisions${ruleId ? `?rule_id=${encodeURIComponent(ruleId)}` : ""}`);
+export function useRevisions(ruleId: string | null, version = 0) {
+  return useFetch<{ revisions: RuleRevision[] }>(ruleId ? `/api/p4/revisions?rule_id=${encodeURIComponent(ruleId)}&version=${version}` : null, false);
 }
 
 export async function createRevision(body: {
@@ -77,11 +77,13 @@ export async function createRevision(body: {
   author: string;
   beforeText: string;
   afterText: string;
-}): Promise<{ revision?: RuleRevision; error?: string }> {
+}, operatorToken: string): Promise<{ revision?: RuleRevision; error?: string }> {
   const res = await fetch("/api/p4/revisions", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${operatorToken}` },
     body: JSON.stringify(body),
   });
-  return res.json();
+  const result = await res.json().catch(() => ({ error: `저장 요청 실패 (${res.status})` }));
+  if (!res.ok) throw new Error(result.error || `저장 요청 실패 (${res.status})`);
+  return result;
 }

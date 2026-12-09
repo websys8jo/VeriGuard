@@ -1,5 +1,6 @@
 import "server-only";
-import { fetchModelJudgments, fetchTexts } from "@/lib/p2/judgments";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { fetchAllRows } from "@/lib/supabase/fetchAll";
 
 export interface JudgedText {
   id: string;
@@ -10,16 +11,19 @@ export interface JudgedText {
 /** team_judge's default-condition probability for every text in `source`/`split`
  * that has a human label — the universe a threshold sweep is computed over. */
 export async function fetchJudgedTexts(source: "dna" | "jigsaw", split: "dev" | "test"): Promise<JudgedText[]> {
-  const texts = await fetchTexts({ source, split });
-  const probs = await fetchModelJudgments("team_judge", new Set(texts.map((t) => t.id)));
-  const out: JudgedText[] = [];
-  for (const t of texts) {
-    if (!t.humanLabel) continue;
-    const prob = probs.get(t.id);
-    if (prob === undefined) continue;
-    out.push({ id: t.id, humanLabel: t.humanLabel, prob });
-  }
-  return out;
+  const { data, error } = await fetchAllRows<{
+    text_id: string;
+    violation_prob: number;
+    texts: { human_label: "violation" | "normal" | null };
+  }>(createAdminClient(), "judgments",
+    "text_id,violation_prob,texts!inner(source,split,human_label,gold_rule_id)",
+    (q) => q.eq("model_name", "team_judge").eq("condition", "default")
+      .eq("texts.source", source).eq("texts.split", split)
+      .not("texts.gold_rule_id", "is", null).not("texts.human_label", "is", null));
+  if (error) throw new Error(error);
+  return data.flatMap((row) => row.texts.human_label
+    ? [{ id: row.text_id, humanLabel: row.texts.human_label, prob: row.violation_prob }]
+    : []);
 }
 
 export interface ConfusionMetrics {

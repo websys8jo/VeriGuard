@@ -34,6 +34,7 @@ function qs(params: Record<string, string | null | undefined>): string {
 export function useDiagnoses(params: { source: string; k: K; cause: number | null }) {
   return useFetch<DiagnosesResponse>(
     `/api/p3/diagnoses?${qs({ source: params.source, k: String(params.k), cause: params.cause ? String(params.cause) : null })}`,
+    false,
   );
 }
 
@@ -58,7 +59,7 @@ export interface TextDetailResponse {
 }
 
 export function useTextDiagnosis(textId: string | null) {
-  return useFetch<TextDetailResponse>(textId ? `/api/p3/text/${encodeURIComponent(textId)}` : null);
+  return useFetch<TextDetailResponse>(textId ? `/api/p3/text/${encodeURIComponent(textId)}` : null, false);
 }
 
 export interface CoordPoint {
@@ -77,5 +78,5 @@ export interface CoordsResponse {
 }
 
 export function useCoords(params: { source: string; k: K }) {
-  return useFetch<CoordsResponse>(`/api/p3/coords?${qs({ source: params.source, k: String(params.k) })}`);
+  return useFetch<CoordsResponse>(`/api/p3/coords?${qs({ source: params.source, k: String(params.k) })}`, false);
 }

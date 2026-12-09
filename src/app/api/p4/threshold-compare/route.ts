@@ -15,7 +15,8 @@ export async function GET(request: Request) {
   if (source !== "dna" && source !== "jigsaw") {
     return Response.json({ error: "source must be dna or jigsaw" }, { status: 400 });
   }
-  if (!Number.isFinite(before) || !Number.isFinite(after)) {
+  if (!searchParams.has("before") || !searchParams.has("after") ||
+      !Number.isFinite(before) || !Number.isFinite(after) || before < 0 || before > 1 || after < 0 || after > 1) {
     return Response.json({ error: "before/after must be numbers" }, { status: 400 });
   }
 

@@ -65,11 +65,11 @@ async function responseJson(response: Response): Promise<Record<string, unknown>
 }
 
 /** Only a dev experiment. Frozen test results elsewhere on P4 remain unchanged. */
-export function LiveRejudgePanel({ rule, revisedRule }: {
+export function LiveRejudgePanel({ rule, revisedRule, operatorToken }: {
   rule: RuleNode;
   revisedRule: string;
+  operatorToken: string;
 }) {
-  const [operatorToken, setOperatorToken] = useState("");
   const [limitTexts, setLimitTexts] = useState<"10" | "full">("10");
   const [submitting, setSubmitting] = useState(false);
   const [jobId, setJobId] = useState<string | null>(null);
@@ -152,18 +152,6 @@ export function LiveRejudgePanel({ rule, revisedRule }: {
           위의 확정 test 결과와 별개이며, test 설정은 바꾸지 않습니다.
         </p>
       </div>
-
-      <label className="block space-y-1">
-        <span className="font-medium">관리자 실행 키</span>
-        <input
-          type="password"
-          autoComplete="off"
-          value={operatorToken}
-          onChange={(event) => setOperatorToken(event.target.value)}
-          placeholder="관리자에게 받은 실행 키"
-          className="w-full rounded border border-neutral-300 bg-white px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-800"
-        />
-      </label>
 
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-1">

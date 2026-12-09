@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useAppStore } from "@/lib/store/useAppStore";
 import { useCoords, useDiagnoses, type CoordPoint } from "@/lib/p3/useP3Data";
 import { useRules } from "@/lib/rules/useP1Data";
+import { ancestorsOf } from "@/lib/rules/tree";
 import { CAUSE_BG_CLASS, CAUSE_CODES, CAUSE_LABELS, type CauseCode, type K } from "@/lib/p3/causes";
 import { CauseDistribution } from "./CauseDistribution";
 import { DiagnosisList } from "./DiagnosisList";
@@ -150,8 +151,22 @@ export function DiagnoseView() {
   const { data: rules } = useRules();
   const ruleTextById = useMemo(() => new Map((rules ?? []).map((r) => [r.id, r.ruleText])), [rules]);
 
-  const points = useMemo(() => coordsData?.points ?? [], [coordsData]);
-  const region = regionState?.source === filters.source ? regionState.region : null;
+  const allowedRuleIds = useMemo(() => filters.ruleId
+    ? new Set((rules ?? []).filter((r) => ancestorsOf(rules ?? [], r.id).some((n) => n.id === filters.ruleId)).map((r) => r.id))
+    : null, [rules, filters.ruleId]);
+  const points = useMemo(() => (coordsData?.points ?? []).filter((p) =>
+    (!allowedRuleIds || allowedRuleIds.has(p.goldRuleId)) && (cause === null || p.causeCode === cause)), [coordsData, allowedRuleIds, cause]);
+  const scopeKey = `${filters.source}-${filters.ruleId ?? "all"}-${cause ?? "all"}`;
+  const region = regionState?.source === scopeKey ? regionState.region : null;
+  const summary = useMemo(() => {
+    if (!summaryData) return null;
+    const counts = { dna: { 1: 0, 2: 0, 3: 0, 4: 0 }, jigsaw: { 1: 0, 2: 0, 3: 0, 4: 0 } };
+    for (const item of summaryData.items) {
+      if (!allowedRuleIds || allowedRuleIds.has(item.goldRuleId)) counts[item.source][item.causeCode]++;
+    }
+    return counts;
+  }, [summaryData, allowedRuleIds]);
+  const activeTextId = selectedTextId && points.some((p) => p.textId === selectedTextId) ? selectedTextId : null;
   const selected = useMemo(() => (region ? pointsInRegion(points, region) : null), [points, region]);
   const mapCounts = useMemo(() => countByCause(points), [points]);
 
@@ -162,14 +177,6 @@ export function DiagnoseView() {
           ProsocialDialog는 규칙 기반 정답(gold_rule_id)이 없어 오판 진단(P3) 대상이 아닙니다. 필터에서
           출처를 바꿔주세요.
         </p>
-      </div>
-    );
-  }
-
-  if (filters.split === "test") {
-    return (
-      <div className="flex h-full items-center justify-center p-8 text-center text-sm text-neutral-500">
-        <p className="max-w-md">P3 진단은 dev split만 다룹니다. 필터에서 split을 &quot;전체&quot; 또는 &quot;dev&quot;로 바꿔주세요.</p>
       </div>
     );
   }
@@ -213,9 +220,9 @@ export function DiagnoseView() {
                 points={points}
                 loading={coordsLoading}
                 region={region}
-                selectedTextId={selectedTextId}
+                selectedTextId={activeTextId}
                 onSelectText={openFromMap}
-                onRegionChange={(r) => setRegionState(r ? { source: filters.source, region: r } : null)}
+                onRegionChange={(r) => setRegionState(r ? { source: scopeKey, region: r } : null)}
               />
             )}
           </div>
@@ -234,7 +241,7 @@ export function DiagnoseView() {
         <section className="grid gap-4 lg:h-[max(520px,calc(100vh-150px))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_360px]">
           <div className="min-h-0 overflow-y-auto">
             <CauseDistribution
-              summary={summaryData?.summary ?? null}
+              summary={summary}
               k={k}
               onKChange={setK}
               selectedCause={cause}
@@ -248,7 +255,7 @@ export function DiagnoseView() {
               k={k}
               cause={cause}
               ruleId={filters.ruleId}
-              selectedTextId={selectedTextId}
+              selectedTextId={activeTextId}
               onSelectText={setSelectedTextId}
             />
           </div>
@@ -257,8 +264,8 @@ export function DiagnoseView() {
             ref={detailRef}
             className="flex min-h-[240px] scroll-mt-4 flex-col overflow-y-auto rounded-xl border border-neutral-200 lg:min-h-0 dark:border-neutral-800"
           >
-            {selectedTextId ? (
-              <DiagnosisDetail textId={selectedTextId} />
+            {activeTextId ? (
+              <DiagnosisDetail key={activeTextId} textId={activeTextId} />
             ) : (
               <div className="flex flex-1 items-center justify-center p-4 text-center text-sm text-neutral-500">
                 목록이나 지도에서 글을 선택하세요.

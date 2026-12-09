@@ -47,20 +47,24 @@ const PRESET_METRICS = {
   jigsaw: { n: 410, aucBefore: 0.72185, aucAfter: 0.7513, f1Before: 0.72693, f1After: 0.72692 },
 };
 
-export function RuleRevisionEditor() {
+export function RuleRevisionEditor({ source, split }: { source: "dna" | "jigsaw"; split: "dev" | "test" }) {
   const { data: rules } = useRules();
   const [ruleId, setRuleId] = useState<string>("");
   const [afterText, setAfterText] = useState("");
   const [author, setAuthor] = useState("");
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [operatorToken, setOperatorToken] = useState("");
+  const [historyVersion, setHistoryVersion] = useState(0);
+  const [saved, setSaved] = useState(false);
 
   const rule = useMemo(() => rules?.find((r) => r.id === ruleId) ?? null, [rules, ruleId]);
-  const { data: revisionsData, error: revisionsError } = useRevisions(ruleId || null);
+  const { data: revisionsData, error: revisionsError } = useRevisions(ruleId || null, historyVersion);
 
   const [activePreset, setActivePreset] = useState<(typeof PRESETS)[number] | null>(null);
 
   const selectRule = (id: string) => {
+    setSaved(false);
     setRuleId(id);
     setAfterText(rules?.find((r) => r.id === id)?.ruleText ?? "");
     setSaveError(null);
@@ -68,23 +72,32 @@ export function RuleRevisionEditor() {
   };
 
   const applyPreset = (preset: (typeof PRESETS)[number]) => {
+    setSaved(false);
     setRuleId(preset.id);
     setAfterText(preset.revisedText);
     setSaveError(null);
     setActivePreset(preset);
   };
 
-  const dnaRules = rules?.filter((r) => r.source === "dna") ?? [];
-  const jigsawRules = rules?.filter((r) => r.source === "jigsaw") ?? [];
+  const dnaRules = rules?.filter((r) => source === "dna" && r.source === source) ?? [];
+  const jigsawRules = rules?.filter((r) => source === "jigsaw" && r.source === source) ?? [];
   const dirty = rule !== null && afterText !== rule.ruleText;
 
   const handleSave = async () => {
-    if (!rule || !dirty) return;
+    if (!rule || !dirty || saving || !operatorToken) return;
     setSaving(true);
     setSaveError(null);
-    const res = await createRevision({ ruleId: rule.id, author, beforeText: rule.ruleText, afterText });
-    setSaving(false);
-    if (res.error) setSaveError(res.error);
+    setSaved(false);
+    try {
+      const res = await createRevision({ ruleId: rule.id, author, beforeText: rule.ruleText, afterText }, operatorToken);
+      if (res.error) throw new Error(res.error);
+      setHistoryVersion((v) => v + 1);
+      setSaved(true);
+    } catch (error) {
+      setSaveError(error instanceof Error ? error.message : "저장하지 못했습니다. 다시 시도하세요.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -94,9 +107,10 @@ export function RuleRevisionEditor() {
       <div>
         <div className="mb-1 text-xs font-medium text-neutral-500">확정 개선안 (2026-12-04 결정)</div>
         <div className="flex gap-1.5">
-          {PRESETS.map((p) => (
+          {PRESETS.filter((p) => p.metricsKey === source).map((p) => (
             <button
               key={p.id}
+              disabled={saving}
               onClick={() => applyPreset(p)}
               className={`rounded px-2 py-1 text-xs ${
                 activePreset?.id === p.id
@@ -125,6 +139,7 @@ export function RuleRevisionEditor() {
       <select
         value={ruleId}
         onChange={(e) => selectRule(e.target.value)}
+        disabled={saving}
         className="w-full rounded border border-neutral-300 bg-white px-2 py-1.5 text-sm dark:border-neutral-700 dark:bg-neutral-800"
       >
         <option value="">규칙 선택…</option>
@@ -157,7 +172,8 @@ export function RuleRevisionEditor() {
             <div className="mb-1 text-xs font-medium text-neutral-500">수정안</div>
             <textarea
               value={afterText}
-              onChange={(e) => setAfterText(e.target.value)}
+              onChange={(e) => { setAfterText(e.target.value); setSaved(false); setActivePreset(null); }}
+              disabled={saving}
               rows={4}
               className="w-full rounded border border-neutral-300 p-2 text-xs dark:border-neutral-700 dark:bg-neutral-900"
             />
@@ -171,17 +187,24 @@ export function RuleRevisionEditor() {
           />
 
           <div className="flex items-center gap-2">
+            <label className="text-xs text-neutral-500">
+              관리자 키 (저장·재판정)
+              <input type="password" autoComplete="off" value={operatorToken} onChange={(e) => setOperatorToken(e.target.value)} className="mt-1 block w-full rounded border border-neutral-300 bg-transparent px-2 py-1 dark:border-neutral-700" />
+            </label>
             <button
               onClick={handleSave}
-              disabled={!dirty || saving}
+              disabled={!dirty || !afterText.trim() || saving || !operatorToken || saved}
               className="rounded bg-accent px-3 py-1.5 text-xs font-medium text-white disabled:opacity-40"
             >
               {saving ? "저장 중…" : "수정안 저장"}
             </button>
           </div>
           {saveError && <p className="text-xs text-red-600">{saveError}</p>}
+          {saved && <p role="status" className="text-xs text-status-good">수정안을 저장했습니다.</p>}
 
-          <LiveRejudgePanel key={rule.id} rule={rule} revisedRule={afterText} />
+          {split === "dev" ? <LiveRejudgePanel key={rule.id} rule={rule} revisedRule={afterText} operatorToken={operatorToken} /> : (
+            <p className="text-xs text-neutral-500">실시간 재판정은 dev 실험입니다. 실행하려면 상단 split을 dev로 바꾸세요. 저장 시 기준 지표는 test 결과입니다.</p>
+          )}
 
           <div>
             <div className="mb-1 text-xs font-medium text-neutral-500">수정 이력</div>

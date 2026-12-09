@@ -26,7 +26,7 @@ export function ReviseView() {
         <ThresholdExplorer key={`${source}-${split}`} source={source} split={split} />
       </div>
       <div className="min-w-0 lg:min-h-0 lg:overflow-y-auto">
-        <RuleRevisionEditor />
+        <RuleRevisionEditor key={`${source}-${split}`} source={source} split={split} />
       </div>
     </div>
   );

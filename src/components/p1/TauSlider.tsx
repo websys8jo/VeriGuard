@@ -94,7 +94,7 @@ export function TauSlider({ tau, onChange, tauGrid, source, split }: Props) {
         <div className="flex items-center gap-5">
           <Stat label="top-1 정확도" value={pct(row?.topk1_acc)} strong />
           <Stat label="top-3 정확도" value={pct(row?.topk3_acc)} />
-          <Stat label="탐색 효율" value={pct(row?.efficiency)} />
+          <Stat label="노드 방문 비율 · 낮을수록 적게 탐색" value={pct(row?.efficiency)} />
         </div>
         <span className="font-mono text-[10px] text-neutral-400">
           {row ? `n=${row.n.toLocaleString()} · ${split}` : " "}
