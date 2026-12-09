@@ -6,24 +6,28 @@ import { ModelPerformance } from "@/components/ModelPerformance";
 import { LiveDemo } from "@/components/LiveDemo";
 import { PipelineFlow } from "@/components/PipelineFlow";
 import { P4Results } from "@/components/P4Results";
+import { IntroBackground } from "@/components/IntroBackground";
 
 export default function Home() {
   return (
     <div className="home">
       <section className="intro">
-        <p className="kicker mono">AI 윤리 판정 설명 시스템</p>
-        <h1>
-          <span className="dim">판정보다 먼저,</span>
-          <br />
-          근거를 봅니다.
-        </h1>
-        <p className="lede">
-          규칙 탐색에서 판정 비교, 오류 진단, 수정 효과까지. AI 윤리 판정 모델이 왜 그렇게
-          판단했는지 네 단계로 확인합니다.
-        </p>
-        <Link href="/rules" className="cta">
-          규칙 찾기부터 시작 <span aria-hidden="true">→</span>
-        </Link>
+        <IntroBackground />
+        <div className="intro-content">
+          <p className="kicker mono">AI 윤리 판정 설명 시스템</p>
+          <h1>
+            <span className="dim">판정보다 먼저,</span>
+            <br />
+            근거를 봅니다.
+          </h1>
+          <p className="lede">
+            규칙 탐색에서 판정 비교, 오류 진단, 수정 효과까지. AI 윤리 판정 모델이 왜 그렇게
+            판단했는지 네 단계로 확인합니다.
+          </p>
+          <Link href="/rules" className="cta">
+            규칙 찾기부터 시작 <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </section>
 
       <LiveDemo />
