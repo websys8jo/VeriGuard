@@ -50,9 +50,9 @@ export function RulesView() {
   }
 
   return (
-    <div className="grid h-full grid-cols-[280px_1fr_360px] gap-4 p-4">
+    <div className="grid h-full min-h-0 grid-cols-[280px_1fr_360px] gap-4 p-4">
       {/* left: text picker */}
-      <div className="overflow-hidden rounded border border-neutral-200 dark:border-neutral-800">
+      <div className="min-h-0 overflow-hidden rounded border border-neutral-200 dark:border-neutral-800">
         <TextPicker
           source={filters.source !== "all" ? filters.source : undefined}
           split={filters.split !== "all" ? filters.split : undefined}
@@ -63,7 +63,7 @@ export function RulesView() {
       </div>
 
       {/* center: tree + tau slider */}
-      <div className="flex flex-col gap-4 overflow-y-auto">
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto">
         <TauSlider tau={tau} onChange={setTau} tauGrid={tauGrid} source={source} split={split} />
 
         <div className="flex gap-2 text-xs">
@@ -81,7 +81,7 @@ export function RulesView() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto rounded border border-neutral-200 p-2 dark:border-neutral-800">
+        <div className="min-h-0 flex-1 overflow-y-auto rounded border border-neutral-200 p-2 dark:border-neutral-800">
           <RuleTree
             rules={rules}
             source={source}
@@ -129,7 +129,7 @@ export function RulesView() {
       </div>
 
       {/* right: text detail */}
-      <div className="overflow-y-auto rounded border border-neutral-200 dark:border-neutral-800">
+      <div className="min-h-0 overflow-y-auto rounded border border-neutral-200 dark:border-neutral-800">
         {selectedTextId ? (
           <TextDetail textId={selectedTextId} rules={rules} tau={tau} onBfsComputed={handleBfsComputed} />
         ) : (
