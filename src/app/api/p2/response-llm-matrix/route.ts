@@ -3,6 +3,9 @@ import { cachedJson } from "@/lib/cachedJson";
 import { fetchAllRows } from "@/lib/supabase/fetchAll";
 import { fetchModelJudgments, fetchRules, rollupRuleId } from "@/lib/p2/judgments";
 
+// 캐시가 빈 첫 요청은 판정 전체를 읽느라 15초 이상 걸릴 수 있어 제한 시간을 늘린다.
+export const maxDuration = 60;
+
 /** Team-judge default-condition accuracy, grouped by the DNA *responding* LLM
  * (the model whose answer is being judged) instead of by judge model — the
  * "응답 LLM 기준 묶기" grouping option. DNA (Do-Not-Answer) only: response_llm

@@ -1,6 +1,9 @@
 import { BASELINE_MODELS, fetchModelJudgments, fetchRules, fetchTexts, rollupRuleId } from "@/lib/p2/judgments";
 import { cachedJson } from "@/lib/cachedJson";
 
+// 캐시가 빈 첫 요청은 판정 전체를 읽느라 15초 이상 걸릴 수 있어 제한 시간을 늘린다.
+export const maxDuration = 60;
+
 /**
  * Model x rule-category matrix. Query params: level (major|mid, default major),
  * source (all|dna|jigsaw), split (all|dev|test).

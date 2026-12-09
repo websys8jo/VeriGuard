@@ -2,6 +2,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cachedJson } from "@/lib/cachedJson";
 import { BASELINE_MODELS, cohensKappa, fetchModelJudgments, fetchTexts } from "@/lib/p2/judgments";
 
+// 캐시가 빈 첫 요청은 판정 전체를 읽느라 15초 이상 걸릴 수 있어 제한 시간을 늘린다.
+export const maxDuration = 60;
+
 // kappa_pairs rows loaded for the test split still use team_judge's old name
 // (team_shieldgemma_2b) — it never matches BASELINE_MODELS' "team_judge", so
 // every pair involving it silently dropped out of the heatmap (3 of 6 pairs).

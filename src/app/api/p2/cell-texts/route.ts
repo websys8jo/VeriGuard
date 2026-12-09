@@ -2,6 +2,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { cachedJson } from "@/lib/cachedJson";
 import { BASELINE_MODELS, fetchModelJudgments, fetchRules, fetchTexts, isUnderCategory } from "@/lib/p2/judgments";
 
+// 캐시가 빈 첫 요청은 판정 전체를 읽느라 15초 이상 걸릴 수 있어 제한 시간을 늘린다.
+export const maxDuration = 60;
+
 function chunk<T>(arr: T[], size: number): T[][] {
   const out: T[][] = [];
   for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));

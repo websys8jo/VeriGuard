@@ -1,6 +1,9 @@
 import { buildHierarchy, fetchModelJudgments, fetchRules, fetchTexts, type ModelName } from "@/lib/p2/judgments";
 import { cachedJson } from "@/lib/cachedJson";
 
+// 캐시가 빈 첫 요청은 판정 전체를 읽느라 15초 이상 걸릴 수 있어 제한 시간을 늘린다.
+export const maxDuration = 60;
+
 /**
  * Full rule tree (DNA + Jigsaw) with `model`'s judgment rolled up to every
  * level at once, for the hierarchy drill-down (icicle) view. Query params:

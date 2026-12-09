@@ -2,6 +2,9 @@ import { createClient } from "@/lib/supabase/server";
 import { cachedJson } from "@/lib/cachedJson";
 import { BASELINE_MODELS } from "@/lib/p2/models";
 
+// 캐시가 빈 첫 요청은 판정 전체를 읽느라 15초 이상 걸릴 수 있어 제한 시간을 늘린다.
+export const maxDuration = 60;
+
 const METRIC_NAMES = ["roc_auc", "pr_auc", "f1", "cohens_kappa_human"] as const;
 
 /** Per-model ROC-AUC/PR-AUC/F1/Cohen's-kappa-vs-human for one source, condition=default

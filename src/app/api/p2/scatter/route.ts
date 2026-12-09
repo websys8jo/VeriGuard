@@ -1,6 +1,9 @@
 import { fetchModelJudgments, fetchRules, fetchTexts, isUnderCategory, type ModelName } from "@/lib/p2/judgments";
 import { cachedJson } from "@/lib/cachedJson";
 
+// 캐시가 빈 첫 요청은 판정 전체를 읽느라 15초 이상 걸릴 수 있어 제한 시간을 늘린다.
+export const maxDuration = 60;
+
 /**
  * Per-text violation_prob pairs for two models, for a disagreement scatter.
  * Query params: model_a, model_b (required), source, split, rule_id (optional
