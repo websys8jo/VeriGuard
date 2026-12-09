@@ -49,6 +49,8 @@ interface RejudgeJob {
   status: JobStatus;
   result: RejudgeResult | null;
   error: string | null;
+  rule_id: string;
+  revised_rule: string;
 }
 
 function metric(value: number | null | undefined) {
@@ -76,6 +78,20 @@ export function LiveRejudgePanel({ rule, revisedRule, operatorToken }: {
   const [job, setJob] = useState<RejudgeJob | null>(null);
   const [submittedRule, setSubmittedRule] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [resumeId, setResumeId] = useState("");
+  const storageKey = `veriguard:p4:job:${rule.id}`;
+
+  useEffect(() => {
+    try {
+      const savedId = sessionStorage.getItem(storageKey);
+      if (savedId) {
+        // Restore a reference from external browser storage; never persist the administrator key.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setJobId(savedId);
+        setResumeId(savedId);
+      }
+    } catch { /* Storage can be unavailable; manual recovery remains available. */ }
+  }, [storageKey]);
 
   useEffect(() => {
     if (!jobId || !operatorToken) return;
@@ -90,7 +106,13 @@ export function LiveRejudgePanel({ rule, revisedRule, operatorToken }: {
         const body = await responseJson(response);
         if (cancelled) return;
         const nextJob = body.job as RejudgeJob;
+        if (nextJob.rule_id !== rule.id) {
+          setJobId(null);
+          setError("선택한 규칙의 작업이 아닙니다. 해당 규칙을 선택한 후 다시 불러오세요.");
+          return;
+        }
         setJob(nextJob);
+        setSubmittedRule(nextJob.revised_rule);
         setError(null);
         if (nextJob.status === "completed" || nextJob.status === "failed") {
           setJobId(null);
@@ -107,7 +129,7 @@ export function LiveRejudgePanel({ rule, revisedRule, operatorToken }: {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-  }, [jobId, operatorToken]);
+  }, [jobId, operatorToken, rule.id]);
 
   const run = async () => {
     if (rule.level !== "minor" || !operatorToken || !revisedRule.trim() ||
@@ -131,8 +153,10 @@ export function LiveRejudgePanel({ rule, revisedRule, operatorToken }: {
       });
       const body = await responseJson(response);
       setSubmittedRule(revisedRule.trim());
-      setJob({ id: body.id as string, status: "queued", result: null, error: null });
+      setJob({ id: body.id as string, status: "queued", result: null, error: null, rule_id: rule.id, revised_rule: revisedRule.trim() });
       setJobId(body.id as string);
+      setResumeId(body.id as string);
+      try { sessionStorage.setItem(storageKey, body.id as string); } catch { /* Job ID is also visible below. */ }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "재판정을 요청하지 못했습니다.");
     } finally {
@@ -178,6 +202,24 @@ export function LiveRejudgePanel({ rule, revisedRule, operatorToken }: {
       </div>
       {rule.level !== "minor" && <p className="text-amber-700">정책 문장에는 최하위 규칙만 사용할 수 있습니다.</p>}
       {error && <p role="alert" className="text-red-600">{error}</p>}
+      {jobId && !operatorToken && <p className="text-neutral-500">저장된 작업이 있습니다. 위 관리자 키를 입력하면 상태와 결과를 다시 불러옵니다.</p>}
+      <details>
+        <summary className="cursor-pointer text-neutral-500">기존 작업 불러오기</summary>
+        <div className="mt-2 flex gap-2">
+          <input aria-label="기존 작업 ID" value={resumeId} onChange={(e) => setResumeId(e.target.value)} placeholder="작업 UUID" className="min-w-0 flex-1 rounded border bg-transparent px-2 py-1" />
+          <button type="button" disabled={!operatorToken || submitting} className="rounded border px-2 py-1 disabled:opacity-40" onClick={() => {
+            const id = resumeId.trim();
+            if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) {
+              setError("올바른 작업 ID를 입력하세요.");
+              return;
+            }
+            setError(null);
+            setJob(null);
+            setJobId(id);
+            try { sessionStorage.setItem(storageKey, id); } catch { /* Recovery works without persistence. */ }
+          }}>불러오기</button>
+        </div>
+      </details>
 
       {job && (
         <div aria-live="polite" className="space-y-2 rounded border border-neutral-200 bg-white p-2 dark:border-neutral-700 dark:bg-neutral-800">

@@ -17,7 +17,7 @@ export async function GET(
 
   const { data, error } = await createAdminClient()
     .from("p4_inference_jobs")
-    .select("id,status,source,split,rule_id,limit_texts,created_at,started_at,finished_at,result,error")
+    .select("id,status,source,split,rule_id,revised_rule,limit_texts,created_at,started_at,finished_at,result,error")
     .eq("id", id).maybeSingle();
   if (error) return Response.json({ error: "작업 상태를 읽지 못했습니다." }, { status: 503 });
   if (!data) return Response.json({ error: "작업을 찾을 수 없습니다." }, { status: 404 });

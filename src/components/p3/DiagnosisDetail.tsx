@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CAUSE_BG_CLASS } from "@/lib/p3/causes";
+import { CAUSE_BG_CLASS, type K } from "@/lib/p3/causes";
 import { useTextDiagnosis } from "@/lib/p3/useP3Data";
 
 function Prob({ value }: { value: number | null | undefined }) {
@@ -13,8 +13,8 @@ function Prob({ value }: { value: number | null | undefined }) {
   );
 }
 
-export function DiagnosisDetail({ textId }: { textId: string }) {
-  const { data, loading, error } = useTextDiagnosis(textId);
+export function DiagnosisDetail({ textId, k }: { textId: string; k: K }) {
+  const { data, loading, error } = useTextDiagnosis(textId, k);
   const [revealed, setRevealed] = useState(false);
 
   if (loading) return <div className="flex h-full items-center justify-center p-4 text-center text-sm text-neutral-500">불러오는 중…</div>;
@@ -68,7 +68,7 @@ export function DiagnosisDetail({ textId }: { textId: string }) {
       <div className="rounded border border-neutral-200 p-2 text-xs dark:border-neutral-800">
         <div className="mb-1 font-medium">
           {diagnosis.causeLabel}
-          {d.cause1_type && <span className="ml-1 font-normal text-neutral-500">— {d.cause1_type}</span>}
+          {diagnosis.causeCode === 1 && d.cause1_type && <span className="ml-1 font-normal text-neutral-500">— {d.cause1_type}</span>}
         </div>
         <p className="text-neutral-600 dark:text-neutral-400">{d.reason}</p>
       </div>

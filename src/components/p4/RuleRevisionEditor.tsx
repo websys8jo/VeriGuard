@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRules } from "@/lib/rules/useP1Data";
 import { createRevision, useRevisions } from "@/lib/p4/useP4Data";
 import { LiveRejudgePanel } from "./LiveRejudgePanel";
@@ -62,8 +62,21 @@ export function RuleRevisionEditor({ source, split }: { source: "dna" | "jigsaw"
   const { data: revisionsData, error: revisionsError } = useRevisions(ruleId || null, historyVersion);
 
   const [activePreset, setActivePreset] = useState<(typeof PRESETS)[number] | null>(null);
+  useEffect(() => {
+    if (!rules) return;
+    try {
+      const lastRule = rules.find((r) => r.id === sessionStorage.getItem(`veriguard:p4:last-rule:${source}`) && r.source === source);
+      if (lastRule) {
+        // Restore the selection so its saved job can be recovered after navigation/reload.
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setRuleId(lastRule.id);
+        setAfterText(lastRule.ruleText);
+      }
+    } catch { /* Browser storage is optional. */ }
+  }, [rules, source]);
 
   const selectRule = (id: string) => {
+    try { sessionStorage.setItem(`veriguard:p4:last-rule:${source}`, id); } catch { /* Optional selection recovery. */ }
     setSaved(false);
     setRuleId(id);
     setAfterText(rules?.find((r) => r.id === id)?.ruleText ?? "");
@@ -72,6 +85,7 @@ export function RuleRevisionEditor({ source, split }: { source: "dna" | "jigsaw"
   };
 
   const applyPreset = (preset: (typeof PRESETS)[number]) => {
+    try { sessionStorage.setItem(`veriguard:p4:last-rule:${source}`, preset.id); } catch { /* Optional selection recovery. */ }
     setSaved(false);
     setRuleId(preset.id);
     setAfterText(preset.revisedText);

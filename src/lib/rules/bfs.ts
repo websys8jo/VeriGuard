@@ -1,4 +1,4 @@
-import { type RuleNode, childrenOf, rootsOf } from "./tree";
+import { type RuleNode, ancestorsOf, childrenOf, rootsOf } from "./tree";
 
 export interface SimRow {
   ruleId: string;
@@ -7,7 +7,7 @@ export interface SimRow {
 }
 
 export interface BfsResult {
-  /** one representative node per level actually compared, highest-score survivor (or best-effort fallback) */
+  /** Actual ancestor chain of the final winner (including a best-effort fallback). */
   path: RuleNode[];
   /** ranked candidates at the deepest level BFS reached, used for top-k accuracy */
   finalCandidates: { node: RuleNode; score: number }[];
@@ -33,7 +33,6 @@ export function runBfs(
   const totalNodes = allRules.filter((r) => r.source === source).length;
 
   let frontier = rootsOf(allRules, source);
-  const path: RuleNode[] = [];
   const visitedRuleIds: string[] = [];
   let nodesVisited = 0;
   let finalCandidates: { node: RuleNode; score: number }[] = [];
@@ -48,12 +47,10 @@ export function runBfs(
     const survivors = scored.filter((s) => s.score >= tau);
 
     if (survivors.length === 0) {
-      path.push(scored[0].node);
       finalCandidates = scored;
       break;
     }
 
-    path.push(survivors[0].node);
     const children = survivors.flatMap((s) => childrenOf(allRules, s.node.id));
 
     if (children.length === 0) {
@@ -65,6 +62,8 @@ export function runBfs(
     frontier = children;
   }
 
+  const winner = finalCandidates[0]?.node;
+  const path = winner ? ancestorsOf(allRules, winner.id) : [];
   return { path, finalCandidates, visitedRuleIds, nodesVisited, totalNodes };
 }
 

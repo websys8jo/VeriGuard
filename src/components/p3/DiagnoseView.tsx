@@ -265,7 +265,7 @@ export function DiagnoseView() {
             className="flex min-h-[240px] scroll-mt-4 flex-col overflow-y-auto rounded-xl border border-neutral-200 lg:min-h-0 dark:border-neutral-800"
           >
             {activeTextId ? (
-              <DiagnosisDetail key={activeTextId} textId={activeTextId} />
+              <DiagnosisDetail key={activeTextId} textId={activeTextId} k={k} />
             ) : (
               <div className="flex flex-1 items-center justify-center p-4 text-center text-sm text-neutral-500">
                 목록이나 지도에서 글을 선택하세요.

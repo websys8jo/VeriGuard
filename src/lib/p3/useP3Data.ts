@@ -58,8 +58,8 @@ export interface TextDetailResponse {
   defaultRule: { id: string; ruleText: string | null } | null;
 }
 
-export function useTextDiagnosis(textId: string | null) {
-  return useFetch<TextDetailResponse>(textId ? `/api/p3/text/${encodeURIComponent(textId)}` : null, false);
+export function useTextDiagnosis(textId: string | null, k: K) {
+  return useFetch<TextDetailResponse>(textId ? `/api/p3/text/${encodeURIComponent(textId)}?k=${k}` : null, false);
 }
 
 export interface CoordPoint {

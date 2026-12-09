@@ -1,7 +1,9 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import type { DiagnosisDetails } from "@/lib/p3/causes";
+import { CAUSE_LABELS, causeForK, type DiagnosisDetails, type K } from "@/lib/p3/causes";
 
-export async function GET(_request: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
+  const kParam = Number(new URL(request.url).searchParams.get("k"));
+  const k: K = kParam === 1 || kParam === 3 ? kParam : 5;
   const { id } = await params;
   const supabase = createAdminClient();
 
@@ -26,6 +28,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   }
 
   const details = diagnosis.details as DiagnosisDetails;
+  const causeCode = causeForK(details, k);
   const ruleIds = [details.gold_rule_id, details.retrieved_rule_id, details.default_rule_id].filter(
     (x): x is string => !!x,
   );
@@ -42,9 +45,9 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
   return Response.json({
     text,
     diagnosis: {
-      causeCode: diagnosis.cause_code,
-      causeLabel: diagnosis.cause_label,
-      topkThresholdUsed: diagnosis.topk_threshold_used,
+      causeCode,
+      causeLabel: CAUSE_LABELS[causeCode],
+      topkThresholdUsed: k,
       details,
     },
     goldRule: ruleRef(details.gold_rule_id),

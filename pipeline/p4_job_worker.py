@@ -112,9 +112,18 @@ def execute(job: dict) -> dict:
     ]
     if limit is not None:
         command += ["--limit-texts", str(limit)]
+    timeout_seconds = int(os.environ.get("P4_JOB_TIMEOUT_SECONDS", "3600"))
+    if timeout_seconds < 1:
+        raise ValueError("P4_JOB_TIMEOUT_SECONDS must be positive")
     with (job_dir / "worker.log").open("w", encoding="utf-8") as log:
-        completed = subprocess.run(command, cwd=ROOT, stdout=log,
-                                   stderr=subprocess.STDOUT, check=False)
+        try:
+            completed = subprocess.run(command, cwd=ROOT, stdout=log,
+                                       stderr=subprocess.STDOUT, check=False,
+                                       timeout=timeout_seconds)
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError(
+                f"P4 inference exceeded {timeout_seconds} seconds and was stopped; submit a new job"
+            ) from exc
     if completed.returncode:
         tail = (job_dir / "worker.log").read_text(encoding="utf-8", errors="replace")[-2000:]
         raise RuntimeError(f"P4 inference exited {completed.returncode}: {tail}")
