@@ -43,7 +43,10 @@ export function TextDetail({ textId, rules, tau, onBfsComputed }: Props) {
   }, [data, rules, tau]);
 
   useEffect(() => {
-    if (!computed) return;
+    if (!computed) {
+      onBfsComputed({ pathIds: new Set(), goldIds: new Set(), divergeRuleId: null });
+      return;
+    }
     onBfsComputed({
       pathIds: new Set(computed.bfs.path.map((n) => n.id)),
       goldIds: new Set(computed.goldPath.map((n) => n.id)),

@@ -39,8 +39,15 @@ const defaultFilters: Filters = {
 export const useAppStore = create<AppState>((set) => ({
   filters: defaultFilters,
   setFilters: (patch) =>
-    set((state) => ({ filters: { ...state.filters, ...patch } })),
-  resetFilters: () => set({ filters: defaultFilters }),
+    set((state) => {
+      const sourceChanged = patch.source !== undefined && patch.source !== state.filters.source;
+      const splitChanged = patch.split !== undefined && patch.split !== state.filters.split;
+      return {
+        filters: { ...state.filters, ...(sourceChanged ? { ruleId: null } : {}), ...patch },
+        ...((sourceChanged || splitChanged) ? { selectedTextId: null } : {}),
+      };
+    }),
+  resetFilters: () => set({ filters: defaultFilters, selectedTextId: null }),
 
   selectedTextId: null,
   setSelectedTextId: (id) => set({ selectedTextId: id }),

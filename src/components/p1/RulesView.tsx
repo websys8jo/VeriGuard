@@ -19,15 +19,15 @@ export function RulesView() {
     divergeRuleId: string | null;
   }>({ pathIds: new Set(), goldIds: new Set(), divergeRuleId: null });
 
-  const { data: rules } = useRules();
+  const { data: rules, error: rulesError } = useRules();
   const { data: tauGrid } = useTauGrid();
   const { data: nodeStatsResp } = useNodeStats(tau);
-  const { data: boundaryCases } = useBoundaryCases(tau);
 
   // The tree can only show one source at a time; "전체 출처"/"ProsocialDialog"
   // fall back to DNA rather than silently splitting state from the global filter.
   const source: "dna" | "jigsaw" = filters.source === "jigsaw" ? "jigsaw" : "dna";
   const split = filters.split === "test" ? "test" : "dev";
+  const { data: boundaryCases } = useBoundaryCases(tau, source, split);
 
   const handleBfsComputed = useCallback((info: typeof overlay) => setOverlay(info), []);
 
@@ -35,6 +35,9 @@ export function RulesView() {
     (nodeStatsResp?.stats ?? []).map((s) => [s.rule_id, { nGold: s.n_gold, nCorrect: s.n_correct }]),
   );
 
+  if (rulesError) {
+    return <div role="alert" className="p-8 text-center text-sm text-status-critical">규칙을 불러오지 못했습니다. {rulesError}</div>;
+  }
   if (!rules) {
     return <div className="flex h-full items-center justify-center p-8 text-center text-sm text-neutral-500">규칙 트리 불러오는 중…</div>;
   }
@@ -81,8 +84,9 @@ export function RulesView() {
           {/* left: text picker */}
           <div className="h-[360px] min-h-0 overflow-hidden rounded-xl border border-neutral-200 bg-neutral-50/60 lg:h-auto dark:border-neutral-800 dark:bg-neutral-900/40">
             <TextPicker
-              source={filters.source !== "all" ? filters.source : undefined}
-              split={filters.split !== "all" ? filters.split : undefined}
+              key={`${source}-${split}-${filters.ruleId ?? "all"}`}
+              source={source}
+              split={split}
               goldRuleId={filters.ruleId}
               selectedId={selectedTextId}
               onSelect={setSelectedTextId}
@@ -124,7 +128,7 @@ export function RulesView() {
                       <span className="w-1/3 bg-status-warning" />
                       <span className="w-1/3 bg-status-good" />
                     </span>
-                    규칙별 top-1 정확도 (맞힘/정답)
+                    규칙별 top-1 정확도 (맞힘/정답 · 전체 split)
                   </span>
                 </div>
               </div>
@@ -190,7 +194,7 @@ export function RulesView() {
           {/* right: text detail */}
           <div className="min-h-[320px] overflow-y-auto rounded-xl border border-neutral-200 bg-white lg:min-h-0 dark:border-neutral-800 dark:bg-neutral-950">
             {selectedTextId ? (
-              <TextDetail textId={selectedTextId} rules={rules} tau={tau} onBfsComputed={handleBfsComputed} />
+              <TextDetail key={selectedTextId} textId={selectedTextId} rules={rules} tau={tau} onBfsComputed={handleBfsComputed} />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3 p-6 text-center">
                 <div className="flex flex-col gap-1" aria-hidden>

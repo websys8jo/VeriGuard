@@ -2,12 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-export function useFetch<T>(url: string | null): {
+export function useFetch<T>(url: string | null, keepPreviousData = true): {
   data: T | null;
   loading: boolean;
   error: string | null;
 } {
   const [data, setData] = useState<T | null>(null);
+  const [resolvedUrl, setResolvedUrl] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,15 +24,26 @@ export function useFetch<T>(url: string | null): {
       .then((r) => r.json())
       .then((json) => {
         if (cancelled) return;
+        setResolvedUrl(url);
         if (json?.error) setError(json.error);
         else setData(json);
       })
-      .catch((e) => !cancelled && setError(String(e)))
+      .catch((e) => {
+        if (!cancelled) {
+          setResolvedUrl(url);
+          setError(String(e));
+        }
+      })
       .finally(() => !cancelled && setLoading(false));
     return () => {
       cancelled = true;
     };
   }, [url]);
 
-  return { data, loading, error };
+  const changed = url !== resolvedUrl;
+  return {
+    data: !url || (!keepPreviousData && (changed || error)) ? null : data,
+    loading: url !== null && (changed || loading),
+    error: changed ? null : error,
+  };
 }

@@ -56,6 +56,7 @@ export function useTexts(params: {
   goldRuleId?: string | null;
   q?: string;
   limit?: number;
+  offset?: number;
 }) {
   const qs = new URLSearchParams();
   if (params.source) qs.set("source", params.source);
@@ -63,19 +64,20 @@ export function useTexts(params: {
   if (params.goldRuleId) qs.set("gold_rule_id", params.goldRuleId);
   if (params.q) qs.set("q", params.q);
   if (params.limit) qs.set("limit", String(params.limit));
-  return useFetch<TextListItem[]>(`/api/p1/texts?${qs.toString()}`);
+  if (params.offset) qs.set("offset", String(params.offset));
+  return useFetch<TextListItem[]>(`/api/p1/texts?${qs.toString()}`, false);
 }
 
 export function useTextDetail(textId: string | null) {
-  return useFetch<TextDetail>(textId ? `/api/p1/text/${encodeURIComponent(textId)}` : null);
+  return useFetch<TextDetail>(textId ? `/api/p1/text/${encodeURIComponent(textId)}` : null, false);
 }
 
 export function useNodeStats(tau: number) {
   return useFetch<{ tau: number; stats: NodeStat[] }>(`/api/p1/node-stats?tau=${tau}`);
 }
 
-export function useBoundaryCases(tau: number) {
-  return useFetch<BoundaryCase[]>(`/api/p1/boundary-cases?tau=${tau}`);
+export function useBoundaryCases(tau: number, source: "dna" | "jigsaw", split: "dev" | "test") {
+  return useFetch<BoundaryCase[]>(`/api/p1/boundary-cases?tau=${tau}&source=${source}&split=${split}`, false);
 }
 
 export function useRuleTexts(ruleId: string | null, tau: number) {

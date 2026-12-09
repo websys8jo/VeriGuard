@@ -30,22 +30,23 @@ const correctness = [
   { value: "wrong", label: "틀림" },
 ] as const;
 
-export function FilterBar() {
+export function FilterBar({ mode }: { mode?: "p1" }) {
+  const isP1 = mode === "p1";
   const { filters, setFilters, resetFilters } = useAppStore();
   const { data: rules } = useRules();
 
   const ruleOptions = (rules ?? [])
-    .filter((r) => filters.source === "all" || r.source === filters.source)
+    .filter((r) => isP1 ? r.source === (filters.source === "jigsaw" ? "jigsaw" : "dna") : filters.source === "all" || r.source === filters.source)
     .sort((a, b) => (a.source === b.source ? a.level.localeCompare(b.level) : a.source.localeCompare(b.source)));
 
   return (
     <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        value={filters.source}
+        value={isP1 && filters.source === "all" ? "dna" : filters.source}
         onChange={(e) => setFilters({ source: e.target.value as typeof filters.source })}
       >
-        {sources.map((s) => (
+        {sources.filter((s) => !isP1 || s.value !== "all").map((s) => (
           <option key={s.value} value={s.value}>
             {s.label}
           </option>
@@ -54,10 +55,10 @@ export function FilterBar() {
 
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        value={filters.split}
+        value={isP1 && filters.split === "all" ? "dev" : filters.split}
         onChange={(e) => setFilters({ split: e.target.value as typeof filters.split })}
       >
-        {splits.map((s) => (
+        {splits.filter((s) => !isP1 || s.value !== "all").map((s) => (
           <option key={s.value} value={s.value}>
             {s.label}
           </option>
@@ -66,7 +67,9 @@ export function FilterBar() {
 
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        value={filters.model}
+        disabled={isP1}
+        title={isP1 ? "P1 규칙 탐색에는 판정 모델 필터가 적용되지 않습니다." : undefined}
+        value={isP1 ? "all" : filters.model}
         onChange={(e) => setFilters({ model: e.target.value as typeof filters.model })}
       >
         {models.map((m) => (
@@ -78,7 +81,9 @@ export function FilterBar() {
 
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 dark:border-neutral-700 dark:bg-neutral-800"
-        value={filters.correctness}
+        disabled={isP1}
+        title={isP1 ? "P1 규칙 탐색에는 판정 정오 필터가 적용되지 않습니다." : undefined}
+        value={isP1 ? "all" : filters.correctness}
         onChange={(e) =>
           setFilters({ correctness: e.target.value as typeof filters.correctness })
         }

@@ -11,6 +11,10 @@ export async function GET(request: Request) {
   const goldRuleId = searchParams.get("gold_rule_id");
   const q = searchParams.get("q");
   const limit = Math.min(Number(searchParams.get("limit") ?? 200), 500);
+  const offset = Number(searchParams.get("offset") ?? 0);
+  if (!Number.isInteger(limit) || limit < 1 || !Number.isInteger(offset) || offset < 0) {
+    return Response.json({ error: "잘못된 페이지 범위입니다." }, { status: 400 });
+  }
 
   const supabase = createAdminClient();
   let query = supabase
@@ -18,7 +22,7 @@ export async function GET(request: Request) {
     .select("id, source, split, human_label, gold_rule_id, context, raw_text")
     .in("source", ["dna", "jigsaw"])
     .order("id", { ascending: true })
-    .limit(limit);
+    .range(offset, offset + limit - 1);
 
   if (source) query = query.eq("source", source);
   if (split) query = query.eq("split", split);
