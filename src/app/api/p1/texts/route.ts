@@ -19,7 +19,7 @@ export async function GET(request: Request) {
   const supabase = createAdminClient();
   let query = supabase
     .from("texts")
-    .select("id, source, split, human_label, gold_rule_id, context, raw_text")
+    .select("id, source, split, human_label, gold_rule_id, context, raw_text", { count: "exact" })
     .in("source", ["dna", "jigsaw"])
     .order("id", { ascending: true })
     .range(offset, offset + limit - 1);
@@ -29,15 +29,15 @@ export async function GET(request: Request) {
   if (goldRuleId) query = query.eq("gold_rule_id", goldRuleId);
   if (q) query = query.or(`id.ilike.%${q}%,raw_text.ilike.%${q}%`);
 
-  const { data, error } = await query;
+  const { data, count, error } = await query;
   if (error) {
     return Response.json({ error: error.message }, { status: 500 });
   }
 
   // Trim to a short preview; full text is fetched lazily in the detail view.
-  const trimmed = data.map((t) => ({
+  const items = data.map((t) => ({
     ...t,
     raw_text: t.raw_text.length > 120 ? t.raw_text.slice(0, 120) + "…" : t.raw_text,
   }));
-  return Response.json(trimmed);
+  return Response.json({ items, total: count ?? items.length });
 }

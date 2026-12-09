@@ -50,6 +50,11 @@ export function useTauGrid() {
   return useFetch<TauGridRow[]>("/api/p1/tau-grid");
 }
 
+export interface TextListResponse {
+  items: TextListItem[];
+  total: number;
+}
+
 export function useTexts(params: {
   source?: string;
   split?: string;
@@ -65,7 +70,7 @@ export function useTexts(params: {
   if (params.q) qs.set("q", params.q);
   if (params.limit) qs.set("limit", String(params.limit));
   if (params.offset) qs.set("offset", String(params.offset));
-  return useFetch<TextListItem[]>(`/api/p1/texts?${qs.toString()}`, false);
+  return useFetch<TextListResponse>(`/api/p1/texts?${qs.toString()}`, false);
 }
 
 export function useTextDetail(textId: string | null) {

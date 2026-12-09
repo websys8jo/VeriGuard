@@ -44,7 +44,8 @@ export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
     .sort((a, b) => (a.source === b.source ? a.level.localeCompare(b.level) : a.source.localeCompare(b.source)));
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="filter-bar flex flex-wrap items-center gap-3 border-b border-neutral-200 bg-neutral-50 px-4 py-2 text-sm dark:border-neutral-800 dark:bg-neutral-900">
+    <div className="filter-selects flex items-center gap-3">
       <select
         className="rounded border border-neutral-300 bg-white px-2 py-1 disabled:cursor-not-allowed disabled:border-dashed disabled:bg-transparent disabled:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:disabled:bg-transparent dark:disabled:text-neutral-500"
         value={(isP1 || isP4) && filters.source === "all" ? "dna" : filters.source}
@@ -115,6 +116,7 @@ export function FilterBar({ mode }: { mode?: "p1" | "p2" | "p3" | "p4" }) {
           </option>
         ))}
       </select>
+    </div>
 
       {filters.source === "prosocial" && (
         <span className="rounded bg-amber-100 px-2 py-1 text-amber-800 dark:bg-amber-950 dark:text-amber-200">

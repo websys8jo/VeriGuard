@@ -30,7 +30,7 @@ export function NavBar() {
                 className={active ? "nav-link active" : "nav-link"}
               >
                 <span className="mono">{l.phase}</span>
-                {l.label}
+                <span className="nav-label">{l.label}</span>
               </Link>
             );
           })}

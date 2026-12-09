@@ -172,8 +172,23 @@ section.block { padding: 56px 0; border-bottom: 1px solid var(--line); }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .stats > div:nth-child(4) { padding-left: 24px; border-left: 1px solid var(--line); }
   .stats > div:nth-child(odd) { padding-left: 0; border-left: 0; }
+  /* All 4 phase numbers must fit without horizontal scroll — labels are the
+     first thing to drop, not the thing the user needs to tap. */
+  .main-nav { overflow-x: visible; gap: 14px; }
+  .nav-label { display: none; }
+  .nav-link { gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .index-row .arrow { transition: none; } }
+
+/* ── Filter bar (P1-P4 app shell) ───────────────────────── */
+@media (max-width: 640px) {
+  /* 5 selects stacked across 3 wrapped rows ate ~180px of a phone screen.
+     One short horizontally-scrollable strip instead — the warning banner
+     and reset button still wrap normally below it. */
+  .filter-selects { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .filter-selects select { flex-shrink: 0; }
+  .filter-bar { row-gap: 8px; }
+}
 
 /* ── Pipeline flow (home "분석" nodes) ─────────────────── */
 .flow { display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; border-top: 1px solid var(--foreground); border-left: 1px solid var(--line); }

@@ -48,18 +48,17 @@ export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: 
   // Search once typing pauses instead of on every keystroke (which also blanked the list).
   const query = useDebounced(q.trim(), SEARCH_DEBOUNCE_MS);
   const typing = q.trim() !== query;
-  // Ask for one extra row: if it comes back there is a next page, so "다음" never
-  // lands on an empty page when the total is an exact multiple of PAGE_SIZE.
   const { data: fetched, loading, error } = useTexts({
     source,
     split,
     goldRuleId,
     q: query || undefined,
-    limit: PAGE_SIZE + 1,
+    limit: PAGE_SIZE,
     offset: page * PAGE_SIZE,
   });
-  const hasNext = (fetched?.length ?? 0) > PAGE_SIZE;
-  const data = fetched ? fetched.slice(0, PAGE_SIZE) : null;
+  const data = fetched?.items ?? null;
+  const total = fetched?.total ?? 0;
+  const hasNext = page * PAGE_SIZE + (data?.length ?? 0) < total;
 
   return (
     <div className="flex h-full flex-col">
@@ -67,7 +66,11 @@ export function TextPicker({ source, split, goldRuleId, selectedId, onSelect }: 
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="text-[15px] font-semibold tracking-tight">텍스트</h2>
           <span className="font-mono text-[11px] text-neutral-500">
-            {loading || typing ? "…" : data?.length ? `${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + data.length}건 표시` : "0건 표시"}
+            {loading || typing
+              ? "…"
+              : data?.length
+                ? `${page * PAGE_SIZE + 1}–${page * PAGE_SIZE + data.length} / 전체 ${total.toLocaleString("ko-KR")}건`
+                : "0건 표시"}
           </span>
         </div>
         <input

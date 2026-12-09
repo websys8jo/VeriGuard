@@ -44,7 +44,8 @@ function IdList({
 }
 
 export function RuleNodePanel({ rule, tau, selectedTextId, onClose, onSelectText }: Props) {
-  const { data: goldTexts } = useTexts({ source: rule.source, goldRuleId: rule.id, limit: 50 });
+  const { data: goldTextsResp } = useTexts({ source: rule.source, goldRuleId: rule.id, limit: 50 });
+  const goldTexts = goldTextsResp?.items;
   const { data: foundResp } = useRuleTexts(rule.id, tau);
   const [showFull, setShowFull] = useState(false);
 

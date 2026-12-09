@@ -53,7 +53,7 @@ function isCorrect(predicted: boolean, human: "violation" | "normal") {
 }
 
 function MetricTable({ before, after, pending }: { before: ConfusionMetrics | null; after: ConfusionMetrics | null; pending: boolean }) {
-  const cell = "px-4 py-3 text-right";
+  const cell = "px-2 py-3 text-right sm:px-4";
   return (
     <table className="w-full table-fixed text-sm">
       <colgroup>
@@ -65,15 +65,15 @@ function MetricTable({ before, after, pending }: { before: ConfusionMetrics | nu
       <thead>
         <tr className="border-b border-neutral-200 text-xs text-neutral-500 dark:border-neutral-800 dark:text-neutral-400">
           <th className="px-4 py-2.5 text-left font-normal">지표</th>
-          <th className="px-4 py-2.5 text-right font-normal">
-            <span className="inline-flex items-center gap-1.5">
-              <AppliedGlyph />
+          <th className="px-2 py-2.5 text-right font-normal sm:px-4">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="hidden sm:inline-flex"><AppliedGlyph /></span>
               적용값
             </span>
           </th>
-          <th className="px-4 py-2.5 text-right font-normal">
-            <span className="inline-flex items-center gap-1.5">
-              <AdjustedGlyph />
+          <th className="px-2 py-2.5 text-right font-normal sm:px-4">
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
+              <span className="hidden sm:inline-flex"><AdjustedGlyph /></span>
               조정값
             </span>
           </th>
