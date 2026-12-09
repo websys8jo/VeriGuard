@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRules } from "@/lib/rules/useP1Data";
 import { createRevision, useRevisions } from "@/lib/p4/useP4Data";
+import { LiveRejudgePanel } from "./LiveRejudgePanel";
 
 const METRIC_LABELS: Record<string, string> = {
   f1: "F1",
@@ -177,15 +178,10 @@ export function RuleRevisionEditor() {
             >
               {saving ? "저장 중…" : "수정안 저장"}
             </button>
-            <button
-              disabled
-              title="재판정은 별도 추론 서버가 연결된 뒤에 쓸 수 있습니다 (아직 미연결)"
-              className="rounded border border-dashed border-neutral-300 px-3 py-1.5 text-xs text-neutral-400 dark:border-neutral-700"
-            >
-              다시 판정 (추론 서버 미연결)
-            </button>
           </div>
           {saveError && <p className="text-xs text-red-600">{saveError}</p>}
+
+          <LiveRejudgePanel key={rule.id} rule={rule} revisedRule={afterText} />
 
           <div>
             <div className="mb-1 text-xs font-medium text-neutral-500">수정 이력</div>

@@ -43,5 +43,6 @@ next-env.d.ts
 # raw/processed datasets and python pipeline venv (large, not for git)
 /data/
 /pipeline/.venv/
+/runtime/
 __pycache__/
 *.pyc
