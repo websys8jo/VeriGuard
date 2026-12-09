@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cachedJson } from "@/lib/cachedJson";
 import { BASELINE_MODELS, fetchModelJudgments, fetchRules, fetchTexts, isUnderCategory } from "@/lib/p2/judgments";
 
 function chunk<T>(arr: T[], size: number): T[][] {
@@ -63,7 +64,7 @@ export async function GET(request: Request) {
       };
     });
 
-    return Response.json({ ruleId, total: items.length, items });
+    return cachedJson({ ruleId, total: items.length, items });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }

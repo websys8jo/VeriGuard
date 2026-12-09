@@ -1,4 +1,5 @@
 import { buildHierarchy, fetchModelJudgments, fetchRules, fetchTexts, type ModelName } from "@/lib/p2/judgments";
+import { cachedJson } from "@/lib/cachedJson";
 
 /**
  * Full rule tree (DNA + Jigsaw) with `model`'s judgment rolled up to every
@@ -21,7 +22,7 @@ export async function GET(request: Request) {
     const probs = await fetchModelJudgments(model, textIds);
 
     const sources = buildHierarchy(rules, texts, probs);
-    return Response.json({ model, sources });
+    return cachedJson({ model, sources });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }

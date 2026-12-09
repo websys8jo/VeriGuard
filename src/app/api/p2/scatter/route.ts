@@ -1,4 +1,5 @@
 import { fetchModelJudgments, fetchRules, fetchTexts, isUnderCategory, type ModelName } from "@/lib/p2/judgments";
+import { cachedJson } from "@/lib/cachedJson";
 
 /**
  * Per-text violation_prob pairs for two models, for a disagreement scatter.
@@ -47,7 +48,7 @@ export async function GET(request: Request) {
       });
     }
 
-    return Response.json({ modelA, modelB, points });
+    return cachedJson({ modelA, modelB, points });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }

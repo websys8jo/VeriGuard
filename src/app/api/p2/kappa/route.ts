@@ -1,4 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
+import { cachedJson } from "@/lib/cachedJson";
 import { BASELINE_MODELS, cohensKappa, fetchModelJudgments, fetchTexts } from "@/lib/p2/judgments";
 
 // kappa_pairs rows loaded for the test split still use team_judge's old name
@@ -28,7 +29,7 @@ export async function GET(request: Request) {
         .eq("source", source)
         .eq("split", split);
       if (cached && cached.length > 0) {
-        return Response.json({
+        return cachedJson({
           pairs: cached.map((r) => ({ modelA: normalizeModel(r.model_a), modelB: normalizeModel(r.model_b), kappa: r.kappa, n: r.n })),
           cached: true,
         });
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
       }
     }
 
-    return Response.json({ pairs, cached: false });
+    return cachedJson({ pairs, cached: false });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }

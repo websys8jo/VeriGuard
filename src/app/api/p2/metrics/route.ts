@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { cachedJson } from "@/lib/cachedJson";
 import { BASELINE_MODELS } from "@/lib/p2/models";
 
 const METRIC_NAMES = ["roc_auc", "pr_auc", "f1", "cohens_kappa_human"] as const;
@@ -11,7 +12,7 @@ export async function GET(request: Request) {
   const split = searchParams.get("split") === "dev" ? "dev" : "test";
 
   if (source !== "dna" && source !== "jigsaw") {
-    return Response.json({ source, split, rows: [], supported: false });
+    return cachedJson({ source, split, rows: [], supported: false });
   }
 
   try {
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
       };
     });
 
-    return Response.json({ source, split, rows, supported: true });
+    return cachedJson({ source, split, rows, supported: true });
   } catch (e) {
     return Response.json({ error: e instanceof Error ? e.message : String(e) }, { status: 500 });
   }
